@@ -151,6 +151,11 @@ const DOGS=[
 const ARMS={A:'Absolute',R:'Relative',C:'Combined'};
 const HASH={absolute:'A',relative:'R',combined:'C'};
 const NB='\u00a0';
+/* Prolific mode: the study link adds ?PROLIFIC_PID=..&cc=.. */
+const QP=new URLSearchParams(location.search),PID=(QP.get('PROLIFIC_PID')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),CC=(QP.get('cc')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeejiKEnPYSWlOAfOtf2aeyIHEOUQKZqY2dqXPBFG__N9EIow/formResponse',F_CODE='entry.1399990404',F_PID='entry.1446625133';
+const RET=CC?'https://app.prolific.com/submissions/complete?cc='+CC:'https://app.prolific.com/submissions/complete';
+function pidSlot(p){let h=2166136261;for(const c of p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h%6}
 const $=i=>document.getElementById(i);
 const chk='<svg aria-hidden="true" style="flex-shrink:0;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5C4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const big=chk.replace('width="18" height="18"','width="30" height="30"');
@@ -169,7 +174,7 @@ function face(k){
 /* ---------- prototype: one dog, one wording per tester ---------- */
 let S;
 function fresh(arm,g){
- return {arm:arm||'ARC'[Math.floor(Math.random()*3)],g:g??(Math.random()<.5?0:1),scr:'intro',rec:{p:'',t:0,x:0,r:-1,q:[null,null,null]},s:'',why:'',life:null,past:null,t0:0,st:Date.now(),slot:null,msg:'',code:''};
+ return {arm:arm||'ARC'[Math.floor(Math.random()*3)],g:g??(Math.random()<.5?0:1),scr:'intro',rec:{p:'',t:0,x:0,r:-1,q:[null,null,null]},s:'',why:'',life:null,past:null,t0:0,st:Date.now(),slot:null,msg:'',code:'',sv:'',fails:0};
 }
 const D=()=>DOGS[S.g],R=()=>S.rec;
 function sentence(d){
@@ -180,7 +185,7 @@ function sentence(d){
 }
 const dogHead=d=>`<div class="dog"><div class="av" style="width:60px;height:60px;border-radius:30px">${face(d.k)}</div><div><h1>${d.n}</h1><div class="sub">${d.b} · 6 years old</div></div></div>`;
 const V={
- intro:()=>`<div class="scr"><div class="grow"></div><div class="h">Help us test a pet health app</div><p class="p">You’ll see a health check result for a dog. Imagine she is your dog, and do what you would really do.</p><p class="p">The dog and the numbers are made up. It takes about 4 minutes.</p><div class="grow"></div><button class="pri" data-act="start">Start</button></div>`,
+ intro:()=>`<div class="scr"><div class="grow"></div><div class="h">Help us test a pet health app</div><p class="p">You’ll see a health check result for a dog. Imagine she is your dog, and do what you would really do.</p><p class="p">The dog and the numbers are made up. It takes about 5 minutes.</p><div class="grow"></div><button class="pri" data-act="start">Start</button></div>`,
  notif:()=>{const d=D();return `<div class="scr lock"><div class="clock">8:14</div><div class="date">Tuesday</div><button class="notif" data-act="open"><span class="appic" style="background:#DDE8E2;overflow:hidden;padding:0">${face(d.k)}</span><span><span style="display:flex;justify-content:space-between;font-size:13px;color:#555E5A"><span>Health check</span><span>now</span></span><span style="display:block;font-size:15px;font-weight:600;margin-top:2px">${d.n}’s yearly health check is ready</span><span style="display:block;font-size:14px;color:#2A322F">Tap to see the results.</span></span></button><div class="hint">Tap the notification</div></div>`},
  risk:()=>{const d=D();
  return `<div class="scr2"><div class="body"><div class="top" style="flex-direction:column;height:auto"><span>Health check</span><span class="sub" style="font-size:12px;font-weight:400">From ${d.n}’s visit to ${CLINIC}</span></div>${dogHead(d)}
@@ -215,7 +220,11 @@ const V={
  <div class="qb"><div class="q">If ${d.n} were your dog and this arrived today, what would you most likely do in the next month?</div>${opts('life',['Book a blood panel','Talk to my vet first','Nothing for now','Not sure'],S.life)}</div>
  <div class="qb"><div class="q">Has your own dog had a blood test in the last 2 years?</div>${opts('past',['Yes','No','Not sure'],S.past)}</div>
  <button class="pri" data-act="next" id="nextb2">Finish</button></div>`},
- done:()=>`<div class="scr"><div class="done">${big}</div><div class="h">Thank you</div><p class="p">Copy this code and paste it into the testing platform’s question.</p><div class="code" id="code">${S.code}</div><button class="pri" style="margin-top:12px" data-act="copy" id="copyb">Copy code</button><p class="small" style="margin-top:16px">Reminder: the dog and the numbers were made up for this test. If you have concerns about your own dog, talk to your vet.</p></div>`
+ done:()=>{const rem='<p class="small" style="margin-top:16px">Reminder: the dog and the numbers were made up for this test. If you have concerns about your own dog, talk to your vet.</p>',codeBox=`<div class="code" id="code">${S.code}</div><button class="sec" style="margin-top:10px" data-act="copy" id="copyb">Copy code</button>`;
+ if(!PID)return `<div class="scr"><div class="done">${big}</div><div class="h">Thank you</div><p class="p">Copy this code and paste it into the testing platform’s question.</p><div class="code" id="code">${S.code}</div><button class="pri" style="margin-top:12px" data-act="copy" id="copyb">Copy code</button>${rem}</div>`;
+ if(S.sv==='ok')return `<div class="scr"><div class="done">${big}</div><div class="h">Thank you</div><p class="p" id="svst" role="status">Your answers are saved. Tap below to finish and get paid on Prolific.</p><div class="grow"></div><button class="pri" data-act="finish" id="finb">Finish and return to Prolific</button>${rem}</div>`;
+ if(S.sv==='fail')return `<div class="scr"><div class="h">Almost done</div><p class="p" id="svst" role="status">We couldn’t save your answers. Check your connection and try again.</p><button class="pri" data-act="save" id="retryb">Try again</button>${S.fails>=2?`<p class="p" style="margin-top:16px">Still not working? Copy this code and send it to the researcher in a Prolific message, then finish.</p>${codeBox}<button class="sec" style="margin-top:10px" data-act="finish" id="finb">Finish anyway</button>`:''}</div>`;
+ return `<div class="scr"><div class="h">Thank you</div><p class="p" id="svst" role="status">Saving your answers…</p></div>`}
 };
 const ok1=()=>{const q=R().q;return S.s.trim().length>=3&&q[0]!==null&&q[0]>=0&&q[0]<=100};
 const ok2=()=>!!R().q[1]&&!!R().q[2]&&S.life!==null&&S.past!==null;
@@ -228,6 +237,8 @@ function show(keep){
  const m=$('msg');if(m){m.value=S.msg;m.focus()}
  window.claude?.hot?.snapshot?.(()=>S);
 }
+function save(){S.sv='';show(true);const b=new URLSearchParams();b.append(F_CODE,S.code);b.append(F_PID,PID);
+ fetch(FORM,{method:'POST',mode:'no-cors',body:b,keepalive:true}).then(()=>{S.sv='ok';if(S.scr==='done')show(true)},()=>{S.sv='fail';S.fails++;if(S.scr==='done')show(true)})}
 function mark(t){const r=R();if(!r.t)r.t=Math.round((Date.now()-S.t0)/100)/10;r.p+=t}
 function dev(){
  try{const ua=navigator.userAgent||'',tp=navigator.maxTouchPoints||0,coarse=matchMedia('(pointer:coarse)').matches,w=Math.min(screen.width,screen.height);
@@ -237,7 +248,7 @@ function dev(){
   return 'l'}catch(e){return ''}
 }
 function enc(){
- const r=S.rec,o={v:5,d:dev(),a:S.arm,g:S.g,T:Math.round((Date.now()-S.st)/1000),r:[r.p,r.t,r.x,r.r,...r.q],s:S.s.trim().slice(0,280),w:(r.q[2]<=2?S.why.trim():'').slice(0,200),l:S.life,h:S.past};
+ const r=S.rec,o={v:5,d:dev(),u:PID||undefined,a:S.arm,g:S.g,T:Math.round((Date.now()-S.st)/1000),r:[r.p,r.t,r.x,r.r,...r.q],s:S.s.trim().slice(0,280),w:(r.q[2]<=2?S.why.trim():'').slice(0,200),l:S.life,h:S.past};
  return 'RF3.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 const go=s=>{S.scr=s;show()};
@@ -251,7 +262,9 @@ const ACT={
  cont:()=>go('check'),
  sc:v=>{R().q[2]=+v;show(true)},
  next1:()=>{if(!ok1())return;go('check2')},
- next:()=>{if(!ok2())return;S.code=enc();go('done')},
+ next:()=>{if(!ok2())return;S.code=enc();go('done');if(PID)save()},
+ save:()=>save(),
+ finish:()=>{location.href=RET},
  life:v=>{S.life=+v;show(true)}, worry:v=>{R().q[1]=+v;show(true)}, past:v=>{S.past=+v;show(true)},
  copy:()=>{const b=$('copyb');navigator.clipboard?.writeText(S.code).then(()=>{b.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C or Cmd+C'})}
 };
@@ -275,12 +288,13 @@ function dec(code){
   const o=JSON.parse(decodeURIComponent(escape(atob(b))));
   if(![3,4,5].includes(o.v)||!AR.includes(o.a)||![0,1].includes(o.g)||!Array.isArray(o.r))return null;
   const r=o.r;
-  return {id:code.slice(-24),a:o.a,g:o.g,T:+o.T||0,p:String(r[0]).replace(/[^BKSVMCN]/g,''),t:+r[1]||0,x:+r[2]?1:0,rem:+r[3],est:+r[4],feel:+r[5],trust:+r[6],s:String(o.s||'').slice(0,280),why:String(o.w||'').slice(0,200),life:[0,1,2,3].includes(o.l)?o.l:null,past:[0,1,2].includes(o.h)?o.h:null,dev:['p','t','l'].includes(o.d)?o.d:''};
+  return {id:code.slice(-24),a:o.a,g:o.g,T:+o.T||0,p:String(r[0]).replace(/[^BKSVMCN]/g,''),t:+r[1]||0,x:+r[2]?1:0,rem:+r[3],est:+r[4],feel:+r[5],trust:+r[6],s:String(o.s||'').slice(0,280),why:String(o.w||'').slice(0,200),life:[0,1,2,3].includes(o.l)?o.l:null,past:[0,1,2].includes(o.h)?o.h:null,dev:['p','t','l'].includes(o.d)?o.d:'',pid:String(o.u||'').slice(0,40)};
  }catch(e){return null}
 }
 function parse(txt){
- const m=[...new Set(txt.match(/RF3\.[A-Za-z0-9_-]{20,}/g)||[])],rows=m.map(dec);
- return {rows:rows.filter(Boolean),bad:rows.filter(r=>!r).length,all:m.length,old:(txt.match(/RF1\.[A-Za-z0-9_-]{20,}/g)||[]).length};
+ const m=[...new Set(txt.match(/RF3\.[A-Za-z0-9_-]{20,}/g)||[])],rows=m.map(dec),seen=new Set();
+ const ok=rows.filter(Boolean).filter(r=>{if(!r.pid)return true;if(seen.has(r.pid))return false;seen.add(r.pid);return true});
+ return {rows:ok,dup:rows.filter(Boolean).length-ok.length,bad:rows.filter(r=>!r).length,all:m.length,old:(txt.match(/RF1\.[A-Za-z0-9_-]{20,}/g)||[]).length};
 }
 let STARTED={};try{STARTED=JSON.parse(localStorage.getItem('rf-started')||'{}')}catch(e){}
 const GROUPS=AR.flatMap(a=>[0,1].map(g=>({a,g,key:a+g})));
@@ -441,7 +455,7 @@ function demoRows(){
  return out;
 }
 function run(){const t=$('paste').value,r=parse(t);demo=false;
- $('stat').textContent=r.all?`${r.rows.length} valid code${r.rows.length===1?'':'s'}${r.bad?`, ${r.bad} could not be read`:''}`:(r.old?'These codes are from an older version of the prototype and can’t be read':'No codes found');
+ $('stat').textContent=r.all?`${r.rows.length} valid code${r.rows.length===1?'':'s'}${r.dup?`, ${r.dup} repeat${r.dup===1?'':'s'} from the same tester left out`:''}${r.bad?`, ${r.bad} could not be read`:''}`:(r.old?'These codes are from an older version of the prototype and can’t be read':'No codes found');
  try{localStorage.setItem('rf-paste',t)}catch(e){}render(r.rows,false)}
 $('read').onclick=run;
 $('demo').onclick=()=>{demo=true;$('stat').textContent='Showing example data';render(demoRows(),true)};
@@ -465,7 +479,8 @@ function route(){
   let t='';try{t=localStorage.getItem('rf-paste')||''}catch(e){}$('paste').value=t;if(t)run();else render([],false);return}
  $('dash').hidden=true;$('proto').hidden=false;document.title='Pet health app prototype';
  const [w,d]=h.split('-'),gi=DOGS.findIndex(x=>x.id===d);
- S=fresh(HASH[w],gi>=0?gi:undefined);show();
+ const pk=PID&&!h?pidSlot(PID):null;
+ S=pk!==null?fresh('ARC'[pk%3],Math.floor(pk/3)):fresh(HASH[w],gi>=0?gi:undefined);show();
 }
 addEventListener('hashchange',route);
 const boot=d=>{route();if(d&&d.scr&&d.rec&&!Array.isArray(d.rec)&&location.hash.slice(1)!=='results'){S=d;show()}};
