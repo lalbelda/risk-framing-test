@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk framing prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of a pet health app that shows a fictional dog's kidney disease risk, used to test how risk wording affects whether owners book a blood panel. Testers tap through a notification, a risk screen, booking and three questions, then copy a results code. A separate results view reads pasted codes, checks a decision rule and charts understanding, bookings and worry by wording.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece9e4);--mut:light-dark(#55524d,#a8a39b);--pan:light-dark(#ffffff,#211e1b);--line:light-dark(#d4d0c9,#3a3631);--acc:light-dark(#c8371e,#ef6a52);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#proto{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#phone{width:390px;max-width:100%;height:min(844px,calc(100vh - 32px));background:#F4F3EE;color:#1B2320;font-family:Inter,system-ui,sans-serif;border-radius:44px;border:10px solid #121513;overflow:hidden;position:relative;color-scheme:light;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+@media(max-width:520px){#proto{padding:0}#phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+.scr{height:100%;overflow-y:auto;display:flex;flex-direction:column;padding:20px 20px 24px}
+.top{display:flex;align-items:center;justify-content:center;height:44px;font-size:16px;font-weight:600;flex:none}
+.card{background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(27,35,32,.08)}
+.dog{display:flex;align-items:center;gap:14px;margin:12px 0 20px}
+.av{width:52px;height:52px;border-radius:26px;background:#DDE8E2;color:#1F5C4A;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:600;flex:none}
+.dog h1{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.sub{font-size:14px;color:#555E5A}
+.chip{background:#EEF0EC;color:#2C3431;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px}
+.risk{margin:0;font-size:21px;line-height:29px;font-weight:500;color:#2A322F}
+.risk strong{font-weight:700;color:#111816}
+.small{margin:0;font-size:13px;line-height:19px;color:#555E5A}
+.lnk{background:none;border:0;padding:0;color:#1F5C4A;font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0}
+.ic{width:36px;height:36px;border-radius:10px;background:#DDE8E2;display:flex;align-items:center;justify-content:center;flex:none}
+.card h2{margin:0;font-size:17px;font-weight:600}
+.ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ul li{display:flex;gap:10px;font-size:15px;line-height:21px;color:#2A322F}
+.grow{flex-grow:1;min-height:16px}
+.pri{display:flex;align-items:center;justify-content:center;height:54px;width:100%;border-radius:14px;background:#1F5C4A;color:#fff;font-size:16px;font-weight:600;border:0}
+.pri:disabled{background:#B9C4BF;cursor:not-allowed}
+.sec:disabled{color:#9AA6A0;border-color:#DCE1DE;cursor:not-allowed}
+.sec{display:flex;align-items:center;justify-content:center;height:48px;width:100%;border-radius:14px;border:1.5px solid #C9D3CE;background:transparent;color:#1F5C4A;font-size:15px;font-weight:600}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.h{margin:8px 0 8px;font-size:24px;line-height:30px;font-weight:700}
+.p{margin:0 0 12px;font-size:16px;line-height:24px;color:#2A322F}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:0 16px;border-radius:14px;border:1.5px solid #D5DDD9;background:#fff;color:#1B2320;font-size:16px;font-weight:500;text-align:left}
+.opt[aria-pressed=true]{border-color:#1F5C4A;background:#EAF2EE;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:10px;margin:4px 0 0}
+.lock{background:#22302A;color:#fff;align-items:center;padding-top:90px}
+.clock{font-size:64px;font-weight:300;letter-spacing:-1px;line-height:1}
+.date{font-size:17px;opacity:.85;margin-top:8px}
+.notif{margin-top:60px;width:100%;background:rgba(255,255,255,.94);color:#1B2320;border:0;border-radius:20px;padding:14px 16px;display:flex;gap:12px;text-align:left;align-items:flex-start}
+.appic{width:38px;height:38px;border-radius:10px;background:#1F5C4A;display:flex;align-items:center;justify-content:center;flex:none}
+.hint{margin-top:auto;font-size:14px;opacity:.75}
+.q{margin:0 0 6px;font-size:16px;line-height:23px;font-weight:600}
+.num{width:100%;height:52px;border-radius:12px;border:1.5px solid #C9D3CE;padding:0 14px;font:500 18px Inter,sans-serif;color:#1B2320;background:#fff}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{height:48px;border-radius:12px;border:1.5px solid #D5DDD9;background:#fff;color:#1B2320;font-size:16px;font-weight:600}
+.scale button[aria-pressed=true]{border-color:#1F5C4A;background:#1F5C4A;color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:#555E5A;margin-top:4px}
+.qb{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+textarea{width:100%;min-height:140px;border-radius:14px;border:1.5px solid #C9D3CE;padding:14px;font:16px/1.5 Inter,sans-serif;color:#1B2320;background:#fff;resize:none}
+.code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#fff;border:1.5px solid #C9D3CE;border-radius:12px;padding:12px;overflow-wrap:anywhere;user-select:all;color:#1B2320}
+.done{width:64px;height:64px;border-radius:32px;background:#DDE8E2;display:flex;align-items:center;justify-content:center;margin:40px 0 8px}
+.step{font-size:13px;font-weight:600;color:#555E5A;margin-top:8px}
+.scr2{height:100%;display:flex;flex-direction:column}
+.body{flex:1;overflow-y:auto;padding:20px 20px 16px}
+.foot{flex:none;padding:12px 20px 20px;background:#F4F3EE;border-top:1px solid #E3E6E2}
+.av svg{width:100%;height:100%}
+.av{overflow:hidden}
+.sec-h{margin:22px 0 10px;font-size:15px;font-weight:700;color:#2A322F}
+.okl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.okl li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.okl span:last-child{color:#1F5C4A;font-weight:600;display:flex;align-items:center;gap:6px}
+.feel{border-top:1px solid #E8EBE8;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.vet{display:flex;gap:12px;align-items:flex-start;background:#F4F7F5;border-radius:14px;padding:12px}
+.vav{width:40px;height:40px;border-radius:20px;background:#1F5C4A;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.need{font-size:13px;color:#555E5A;text-align:center;margin:0 0 10px}
+.price{display:flex;justify-content:space-between;font-size:15px;padding:12px 0;border-bottom:1px solid #E3E6E2;margin-bottom:8px}
+</style>
+<main id="proto" hidden><div id="phone" role="application" aria-label="Pet health app prototype"></div></main>
+
+<style>
+#dash{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+#dash h1{font-size:44px;line-height:1.05;margin:0 0 10px;font-weight:700}
+#dash h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+.lede{max-width:70ch;color:var(--mut);margin:0 0 24px}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:20px}
+.in{display:flex;flex-direction:column;gap:10px}
+.in textarea{min-height:110px;background:var(--pan);color:var(--ink);border-color:var(--line);font:14px/1.5 ui-monospace,Menlo,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:500}
+.b.o{background:transparent;color:var(--ink)}
+.stat{color:var(--mut);font-size:14px}
+.banner{background:var(--acc);color:#fff;padding:10px 16px;border-radius:4px;font-weight:500;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:16px}
+.kpi b{display:block;font-size:40px;line-height:1.1;font-weight:700}
+.kpi span{font-size:14px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:8px 0 16px}
+.grp{margin:18px 0 6px;font-weight:700}
+.grp small{font-weight:400;color:var(--mut);margin-left:8px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;align-items:center;min-height:30px}
+.bar .lab{font-size:14px}
+.track{position:relative;height:18px;border-left:1px solid var(--line)}
+.fill{position:absolute;left:0;top:2px;height:14px;border-radius:0 4px 4px 0}
+.ci{position:absolute;top:8px;height:2px;background:var(--ink);opacity:.55}
+.ci::before,.ci::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}
+.ci::before{left:0}.ci::after{right:0}
+.val{font-size:14px;font-variant-numeric:tabular-nums}
+.warn{color:var(--acc);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-bottom:20px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cb{display:flex;align-items:center;gap:8px;min-height:44px}.cb input{width:20px;height:20px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:4px;max-width:260px;z-index:9;display:none}
+details{margin-top:8px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+ul.cav{margin:8px 0 0;padding-left:20px}
+</style>
+<main id="dash" hidden>
+<h1>Risk framing test: results</h1>
+<p class="lede">Each tester sees one dog (Bella, above average, or Daisy, below average) with one wording (absolute, relative or combined), then copies a results code into the testing platform. Paste the platform's export below. The page finds every code in it, whatever the format.</p>
+<section class="panel in">
+<label for="paste"><b>Paste results codes or the platform's export</b></label>
+<textarea id="paste" spellcheck="false" placeholder="RF3.eyJ2Ijoz..."></textarea>
+<div class="btns"><button class="b" id="read">Read codes</button><button class="b o" id="demo">Load example data</button><button class="b o" id="clear">Clear</button><span class="stat" id="stat" aria-live="polite"></span></div>
+</section>
+<div id="out"></div>
+<div id="tip" role="tooltip"></div>
+</main>
+
+<script>
+{
+const CLINIC='Maple Street Vets',VET='Dr Sam Lewis',VI='SL',PRICE='$150';
+const DOGS=[
+ {id:'bella',k:'lab',n:'Bella',b:'Labrador',a:4,c:2,rel:'twice as likely',lvl:'4 vs 2 in 100: above average',ok:[3,5]},
+ {id:'daisy',k:'cs',n:'Daisy',b:'Cocker Spaniel',a:1,c:2,rel:'half as likely',lvl:'1 vs 2 in 100: below average',ok:[0,1]}];
+const ARMS={A:'Absolute',R:'Relative',C:'Combined'};
+const HASH={absolute:'A',relative:'R',combined:'C'};
+const NB='\u00a0';
+const $=i=>document.getElementById(i);
+const chk='<svg aria-hidden="true" style="flex-shrink:0;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5C4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const big=chk.replace('width="18" height="18"','width="30" height="30"');
+const tube='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5C4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>';
+const arrow='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const tick='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F5C4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- dog portraits (same style for every dog) ---------- */
+function face(k){
+ const P={lab:{f:'#E4BC7A',m:'#F3D9AA',ears:'<ellipse cx="22" cy="44" rx="11" ry="20" transform="rotate(18 22 44)" fill="#C99652"/><ellipse cx="78" cy="44" rx="11" ry="20" transform="rotate(-18 78 44)" fill="#C99652"/>'},
+  cs:{f:'#CF8F45',m:'#E6B57A',ears:'<path d="M24 34 C6 40 8 78 22 84 C32 86 34 60 32 40 Z" fill="#A9692C"/><path d="M76 34 C94 40 92 78 78 84 C68 86 66 60 68 40 Z" fill="#A9692C"/>'}}[k];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#DDE8E2"/>${P.ears}<ellipse cx="50" cy="50" rx="27" ry="30" fill="${P.f}"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="${P.m}"/><circle cx="39" cy="46" r="3.6" fill="#1B1512"/><circle cx="61" cy="46" r="3.6" fill="#1B1512"/><circle cx="40.2" cy="44.8" r="1.1" fill="#fff"/><circle cx="62.2" cy="44.8" r="1.1" fill="#fff"/><ellipse cx="50" cy="60" rx="6" ry="4.4" fill="#1B1512"/><path d="M50 64 L50 69 M44 70 Q50 74 56 70" stroke="#1B1512" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- prototype: one dog, one wording per tester ---------- */
+let S;
+function fresh(arm,g){
+ return {arm:arm||'ARC'[Math.floor(Math.random()*3)],g:g??(Math.random()<.5?0:1),scr:'intro',rec:{p:'',t:0,x:0,r:-1,q:[null,null,null]},s:'',why:'',life:null,past:null,t0:0,st:Date.now(),slot:null,msg:'',code:''};
+}
+const D=()=>DOGS[S.g],R=()=>S.rec;
+function sentence(d){
+ const A=`<strong>${d.a}${NB}in${NB}100</strong>`;
+ if(S.arm==='A')return `${d.n} has a ${A} chance of developing kidney disease in the next three years.`;
+ if(S.arm==='R')return `${d.n} is <strong>${d.rel}</strong> to develop kidney disease as the average dog her age.`;
+ return `${d.n} has a ${A} chance of developing kidney disease in the next three years. For the average dog her age, it’s <strong>${d.c}${NB}in${NB}100</strong>.`;
+}
+const dogHead=d=>`<div class="dog"><div class="av" style="width:60px;height:60px;border-radius:30px">${face(d.k)}</div><div><h1>${d.n}</h1><div class="sub">${d.b} · 6 years old</div></div></div>`;
+const V={
+ intro:()=>`<div class="scr"><div class="grow"></div><div class="h">Help us test a pet health app</div><p class="p">You’ll see a health check result for a dog. Imagine she is your dog, and do what you would really do.</p><p class="p">The dog and the numbers are made up. It takes about 4 minutes.</p><div class="grow"></div><button class="pri" data-act="start">Start</button></div>`,
+ notif:()=>{const d=D();return `<div class="scr lock"><div class="clock">8:14</div><div class="date">Tuesday</div><button class="notif" data-act="open"><span class="appic" style="background:#DDE8E2;overflow:hidden;padding:0">${face(d.k)}</span><span><span style="display:flex;justify-content:space-between;font-size:13px;color:#555E5A"><span>Health check</span><span>now</span></span><span style="display:block;font-size:15px;font-weight:600;margin-top:2px">${d.n}’s yearly health check is ready</span><span style="display:block;font-size:14px;color:#2A322F">Tap to see the results.</span></span></button><div class="hint">Tap the notification</div></div>`},
+ risk:()=>{const d=D(),f=R().q[1],dis=f?'':'disabled';
+ const scale=`<div class="scale" role="group" aria-label="How this makes you feel, 1 not worried to 5 very worried">${[1,2,3,4,5].map(v=>`<button data-act="feel" data-v="${v}" aria-pressed="${f===v}">${v}</button>`).join('')}</div><div class="ends"><span>Not worried</span><span>Very worried</span></div>`;
+ return `<div class="scr2"><div class="body"><div class="top" style="flex-direction:column;height:auto"><span>Health check</span><span class="sub" style="font-size:12px;font-weight:400">From ${d.n}’s visit to ${CLINIC}</span></div>${dogHead(d)}
+ <div class="card" style="gap:10px"><div class="sec-h" style="margin:0">Looking good</div><ul class="okl"><li><span>Weight</span><span>${tick}Healthy for her size</span></li><li><span>Vaccinations</span><span>${tick}Up to date</span></li><li><span>Teeth</span><span>${tick}No concerns</span></li></ul></div>
+ <div class="sec-h">One thing to keep an eye on</div>
+ <div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><span class="chip">Kidney disease</span><span class="sub" style="font-size:13px">Next 3 years</span></div>
+ <p class="risk">${sentence(d)}</p>
+ <p class="small">Kidney disease is common in older dogs and often shows no signs until it’s advanced.</p>
+ <div class="feel"><div class="q" style="font-size:15px">How does this make you feel?</div>${scale}</div>
+ <p class="small">An estimate from ${d.n}’s vet records, breed, age and weight, not a diagnosis. Noticed any symptoms? Contact your vet.</p>
+ <button class="lnk" data-act="how">How is this worked out?${arrow}</button></div>
+ <div class="card" style="margin-top:12px;gap:12px"><div style="display:flex;align-items:center;gap:10px"><div class="ic">${tube}</div><h2>Yearly blood panel</h2></div>
+ <div class="vet"><div class="vav" aria-hidden="true">${VI}</div><div style="font-size:14px;line-height:20px"><b>${VET}, ${CLINIC}</b><br>“I recommend a yearly blood panel for dogs aged 6 and over.”</div></div>
+ <ul class="ul"><li>${chk}Can pick up early signs of kidney disease before ${d.n} shows symptoms</li><li>${chk}A small blood sample, taken at ${CLINIC}</li><li>${chk}Costs ${PRICE}</li></ul></div></div>
+ <div class="foot">${f?'':'<p class="need">Answer “How does this make you feel?” to continue</p>'}<button class="pri" data-act="book" ${dis}>Book a blood panel</button><div class="row2"><button class="sec" data-act="ask" ${dis}>Ask my vet</button><button class="sec" data-act="later" ${dis}>Not now</button></div></div></div>`},
+ how:()=>{const d=D();return `<div class="scr"><div class="top">How this is worked out</div><div class="h">Where ${d.n}’s number comes from</div><p class="p">We look at ${d.n}’s vet records alongside her breed, age and weight, and compare them with patterns seen in many other dogs.</p><p class="p">It’s an estimate, not a prediction of what will happen. Some dogs with a low number will still develop kidney disease, and many with a higher number won’t.</p><p class="p">Only a vet can diagnose kidney disease.</p><div class="grow"></div><button class="pri" data-act="back">Back to results</button></div>`},
+ slot:()=>{const t=['Tue 9:30','Wed 14:00','Thu 11:15','Sat 10:00'];return `<div class="scr"><div class="top">Book a blood panel</div><div class="price"><span>Blood panel at ${CLINIC}</span><b>${PRICE}</b></div><div class="h">Choose a time</div><p class="p">${CLINIC} will confirm by text.</p><div class="opts" role="group" aria-label="Appointment times">${t.map(x=>`<button class="opt" data-act="pick" data-v="${x}" aria-pressed="${S.slot===x}">${x}<span aria-hidden="true">${S.slot===x?'✓':''}</span></button>`).join('')}</div><div class="grow"></div><button class="pri" data-act="request" ${S.slot?'':'disabled'}>Request appointment</button><button class="sec" style="margin-top:10px;border:0" data-act="slotback">Back</button></div>`},
+ booked:()=>`<div class="scr"><div class="done">${big}</div><div class="h">Request sent</div><p class="p">${CLINIC} will confirm ${D().n}’s blood panel for ${S.slot}.</p><p class="small">Prototype: nothing was really booked.</p><div class="grow"></div><button class="pri" data-act="cont">Continue</button></div>`,
+ msg:()=>`<div class="scr"><div class="top">Message ${VET}</div><label class="q" for="msg">What would you like to ask about ${D().n}?</label><textarea id="msg" placeholder="Type your question"></textarea><p class="small" style="margin-top:8px">${CLINIC} usually replies within 2 working days.</p><div class="grow"></div><button class="pri" data-act="send" id="sendb" ${S.msg.trim()?'':'disabled'}>Send</button><button class="sec" style="margin-top:10px;border:0" data-act="cancel">Cancel</button></div>`,
+ sent:()=>`<div class="scr"><div class="done">${big}</div><div class="h">Message sent</div><p class="p">${VET} will reply about ${D().n}.</p><p class="small">Prototype: nothing was really sent.</p><div class="grow"></div><button class="pri" data-act="cont">Continue</button></div>`,
+ later:()=>{const o=[[1,'Remind me in 1 month'],[3,'Remind me in 3 months'],[0,'No reminder']];const r=R().r;return `<div class="scr"><div class="top">Health check</div><div class="h">No problem</div><p class="p">Would you like a reminder about ${D().n}’s blood panel?</p><div class="opts" role="group" aria-label="Reminder">${o.map(([v,l])=>`<button class="opt" data-act="rem" data-v="${v}" aria-pressed="${r===v}">${l}<span aria-hidden="true">${r===v?'✓':''}</span></button>`).join('')}</div><div class="grow"></div><button class="pri" data-act="cont" ${r<0?'disabled':''}>Continue</button></div>`},
+ check:()=>{const d=D(),q=R().q;
+ return `<div class="scr"><div class="step">Question 1 and 2 of 5</div><div class="h" style="font-size:21px;line-height:27px">About ${d.n}</div>
+ <div class="qb"><label class="q" for="ret">In one sentence, what did the health check tell you about ${d.n}?</label><textarea id="ret" style="min-height:90px" maxlength="280" placeholder="In your own words">${esc(S.s)}</textarea></div>
+ <div class="qb"><label class="q" for="q0">Out of 100 dogs exactly like ${d.n} (same breed, age and health), how many do you think will develop kidney disease in the next three years?</label><input class="num" id="q0" type="number" inputmode="numeric" min="0" max="100" placeholder="0 to 100" value="${q[0]??''}"></div>
+ <div class="grow"></div><button class="pri" data-act="next1" id="nextb">Next</button></div>`},
+ check2:()=>{const d=D(),q=R().q;
+ const opts=(name,list,val)=>`<div class="opts" role="group" aria-label="${name}">${list.map((l,i)=>`<button class="opt" data-act="${name}" data-v="${i}" aria-pressed="${val===i}">${l}<span aria-hidden="true">${val===i?'✓':''}</span></button>`).join('')}</div>`;
+ return `<div class="scr"><div class="step">Question 3 to 5 of 5</div>
+ <div class="qb" style="margin-top:8px"><div class="q">How much would you trust this information?</div><div class="scale" role="group" aria-label="Trust, 1 to 5">${[1,2,3,4,5].map(v=>`<button data-act="sc" data-v="${v}" aria-pressed="${q[2]===v}">${v}</button>`).join('')}</div><div class="ends"><span>Not at all</span><span>Completely</span></div></div>
+ ${q[2]&&q[2]<=2?`<div class="qb"><label class="q" for="why">What made you trust it less? <span style="font-weight:400;color:#555E5A">(optional)</span></label><textarea id="why" style="min-height:70px" maxlength="200" placeholder="In your own words">${esc(S.why)}</textarea></div>`:''}
+ <div class="qb"><div class="q">If ${d.n} were your dog and this arrived today, what would you most likely do in the next month?</div>${opts('life',['Book a blood panel','Talk to my vet first','Nothing for now','Not sure'],S.life)}</div>
+ <div class="qb"><div class="q">Has your own dog had a blood test in the last 2 years?</div>${opts('past',['Yes','No','Not sure'],S.past)}</div>
+ <button class="pri" data-act="next" id="nextb2">Finish</button></div>`},
+ done:()=>`<div class="scr"><div class="done">${big}</div><div class="h">Thank you</div><p class="p">Copy this code and paste it into the testing platform’s question.</p><div class="code" id="code">${S.code}</div><button class="pri" style="margin-top:12px" data-act="copy" id="copyb">Copy code</button><p class="small" style="margin-top:16px">Reminder: the dog and the numbers were made up for this test. If you have concerns about your own dog, talk to your vet.</p></div>`
+};
+const ok1=()=>{const q=R().q;return S.s.trim().length>=3&&q[0]!==null&&q[0]>=0&&q[0]<=100};
+const ok2=()=>!!R().q[2]&&S.life!==null&&S.past!==null;
+function show(keep){
+ const b0=$('phone').querySelector('.body,.scr'),y=keep&&b0?b0.scrollTop:0;
+ $('phone').innerHTML=V[S.scr]();
+ const b1=$('phone').querySelector('.body,.scr');if(b1&&keep)b1.scrollTop=y;
+ const n=$('nextb');if(n)n.disabled=!ok1();
+ const n2=$('nextb2');if(n2)n2.disabled=!ok2();
+ const m=$('msg');if(m){m.value=S.msg;m.focus()}
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+function mark(t){const r=R();if(!r.t)r.t=Math.round((Date.now()-S.t0)/100)/10;r.p+=t}
+function enc(){
+ const r=S.rec,o={v:4,a:S.arm,g:S.g,T:Math.round((Date.now()-S.st)/1000),r:[r.p,r.t,r.x,r.r,...r.q],s:S.s.trim().slice(0,280),w:(r.q[2]<=2?S.why.trim():'').slice(0,200),l:S.life,h:S.past};
+ return 'RF3.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+const go=s=>{S.scr=s;show()};
+const ACT={
+ start:()=>go('notif'),
+ open:()=>{S.t0=Date.now();go('risk')},
+ feel:v=>{R().q[1]=+v;show(true)},
+ how:()=>{R().x=1;go('how')}, back:()=>go('risk'),
+ book:()=>{mark('B');go('slot')}, pick:v=>{S.slot=v;show(true)}, request:()=>{mark('S');go('booked')}, slotback:()=>{mark('K');S.slot=null;go('risk')},
+ ask:()=>{mark('V');go('msg')}, send:()=>{mark('M');go('sent')}, cancel:()=>{mark('C');S.msg='';go('risk')},
+ later:()=>{mark('N');go('later')}, rem:v=>{R().r=+v;show(true)},
+ cont:()=>go('check'),
+ sc:v=>{R().q[2]=+v;show(true)},
+ next1:()=>{if(!ok1())return;go('check2')},
+ next:()=>{if(!ok2())return;S.code=enc();go('done')},
+ life:v=>{S.life=+v;show(true)}, past:v=>{S.past=+v;show(true)},
+ copy:()=>{const b=$('copyb');navigator.clipboard?.writeText(S.code).then(()=>{b.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C or Cmd+C'})}
+};
+$('phone').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act]?.(b.dataset.v)});
+$('phone').addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='q0'){const v=e.target.value===''?null:Math.round(+e.target.value);R().q[0]=Number.isFinite(v)?v:null}
+ if(id==='ret')S.s=e.target.value;
+ if(id==='why')S.why=e.target.value;
+ if(id==='msg'){S.msg=e.target.value;$('sendb').disabled=!S.msg.trim()}
+ const n=$('nextb');if(n)n.disabled=!ok1();
+ const n2=$('nextb2');if(n2)n2.disabled=!ok2();
+});
+
+/* ---------- dashboard ---------- */
+const AR=['A','R','C'],COL={A:'var(--s1)',R:'var(--s2)',C:'var(--s3)'};
+const CATS=['Correct gist','Overstated','Understated','Relative, no sense of size','Unclear or off-topic'];
+const RUSH=90;let NORUSH=true,demo=false,last=[];
+function dec(code){
+ try{let b=code.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  const o=JSON.parse(decodeURIComponent(escape(atob(b))));
+  if((o.v!==3&&o.v!==4)||!AR.includes(o.a)||![0,1].includes(o.g)||!Array.isArray(o.r))return null;
+  const r=o.r;
+  return {id:code.slice(-24),a:o.a,g:o.g,T:+o.T||0,p:String(r[0]).replace(/[^BKSVMCN]/g,''),t:+r[1]||0,x:+r[2]?1:0,rem:+r[3],est:+r[4],feel:+r[5],trust:+r[6],s:String(o.s||'').slice(0,280),why:String(o.w||'').slice(0,200),life:[0,1,2,3].includes(o.l)?o.l:null,past:[0,1,2].includes(o.h)?o.h:null};
+ }catch(e){return null}
+}
+function parse(txt){
+ const m=[...new Set(txt.match(/RF3\.[A-Za-z0-9_-]{20,}/g)||[])],rows=m.map(dec);
+ return {rows:rows.filter(Boolean),bad:rows.filter(r=>!r).length,all:m.length,old:(txt.match(/RF1\.[A-Za-z0-9_-]{20,}/g)||[]).length};
+}
+let STARTED={};try{STARTED=JSON.parse(localStorage.getItem('rf-started')||'{}')}catch(e){}
+const GROUPS=AR.flatMap(a=>[0,1].map(g=>({a,g,key:a+g})));
+function drop(rows){
+ const got=k=>rows.filter(r=>r.a+r.g===k).length;
+ const g=GROUPS.map(x=>{const st=+STARTED[x.key]||0,n=got(x.key);return {...x,st,n,d:st?Math.max(0,1-n/st):null}});
+ const w=AR.map(a=>{const gs=g.filter(x=>x.a===a),st=gs.reduce((t,x)=>t+x.st,0),n=gs.reduce((t,x)=>t+x.n,0);return {a,st,n,d:st?Math.max(0,1-n/st):null}});
+ const ds=w.filter(x=>x.d!==null).map(x=>x.d),gap=ds.length>1?Math.max(...ds)-Math.min(...ds):null;
+ return {g,w,gap};
+}
+function dropPanel(rows){
+ const D=drop(rows),fmt=x=>x===null?'–':pc(x);
+ const cell=x=>`<td><input type="number" min="0" inputmode="numeric" data-start="${x.key}" value="${x.st||''}" aria-label="${ARMS[x.a]}, ${DOGS[x.g].n}: number who started" style="width:90px;min-height:40px;font:inherit;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 8px"></td>`;
+ const warn=D.gap===null?'<p class="note">Enter how many people started each group, from your testing platform, to see dropout.</p>':(D.gap>.15?`<p class="warn" style="font-size:15px">Dropout differs by ${pc(D.gap)} between wordings. People who quit may have reacted differently, so the results for the wording with most dropout could look better than they are.</p>`:`<p class="note">Dropout is similar across wordings (largest gap ${pc(D.gap)}), so it is unlikely to bias the comparison.</p>`);
+ return `<section class="panel"><h2>Who dropped out</h2><p class="note" style="margin:0 0 10px">People who quit never reach the code, so they are invisible here. Enter how many <b>started</b> each group on the testing platform. Finished = codes received, including rushed testers.</p><div class="scroll"><table><thead><tr><th>Wording</th><th>Dog</th><th>Started (from platform)</th><th>Codes received</th><th>Dropped out</th></tr></thead><tbody>${D.g.map(x=>`<tr><td><span class="sw" style="background:${COL[x.a]}"></span>${ARMS[x.a]}</td><td>${DOGS[x.g].n}</td>${cell(x)}<td>${x.n}</td><td>${x.st&&x.n>x.st?'<span class="warn">More codes than starts</span>':fmt(x.d)}</td></tr>`).join('')}${D.w.map(x=>`<tr><td><b>${ARMS[x.a]}</b></td><td>Both</td><td>${x.st||'–'}</td><td>${x.n}</td><td><b>${fmt(x.d)}</b></td></tr>`).join('')}</tbody></table></div>${warn}</section>`;
+}
+let TAGS={};try{TAGS=JSON.parse(localStorage.getItem('rf-tags')||'{}')}catch(e){}
+const saveTags=()=>{try{localStorage.setItem('rf-tags',JSON.stringify(TAGS))}catch(e){}};
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/(2*n),w=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[Math.max(0,(c-w)/d),Math.min(1,(c+w)/d)]}
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pc=x=>Math.round(x*100)+'%';
+const f1=(x,d=1)=>x===null?'–':x.toFixed(d);
+const outcome=p=>p.replace(/[^SMN]/g,'').slice(-1);
+const kept=rows=>rows.filter(r=>!(NORUSH&&r.T<RUSH));
+function st(rows,a,g){
+ const rs=kept(rows).filter(r=>(a==null||r.a===a)&&(g==null||r.g===g)),n=rs.length,c=f=>rs.filter(f).length;
+ return {n,book:c(r=>outcome(r.p)==='S'),ask:c(r=>outcome(r.p)==='M'),later:c(r=>outcome(r.p)==='N'),quit:c(r=>r.p.includes('K')),how:c(r=>r.x),
+  right:c(r=>r.est>=DOGS[r.g].ok[0]&&r.est<=DOGS[r.g].ok[1]),err:med(rs.map(r=>Math.abs(r.est-DOGS[r.g].a))),est:med(rs.map(r=>r.est)),
+  worry:mean(rs.map(r=>r.feel)),trust:mean(rs.map(r=>r.trust)),time:med(rs.map(r=>r.t))};
+}
+const legend=`<div class="legend">${AR.map(a=>`<span><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</span>`).join('')}<span style="color:var(--mut)">Line = 95% range</span></div>`;
+function bars(rows,key,lbl){
+ let h='';
+ [null,0,1].forEach(g=>{
+  h+=`<div class="grp">${g===null?'Both dogs':DOGS[g].n}<small>${g===null?'headline':DOGS[g].lvl}</small></div>`;
+  AR.forEach(a=>{
+   const s=st(rows,a,g),k=s[key],n=s.n,p=n?k/n:0,[lo,hi]=wilson(k,n);
+   const tip=`${ARMS[a]} · ${g===null?'both dogs':DOGS[g].n}: ${k} of ${n} ${lbl} (${n?pc(p):'–'}). 95% range ${pc(lo)} to ${pc(hi)}.`;
+   h+=`<div class="bar" data-tip="${esc(tip)}"><span class="lab"><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</span><span class="track"><span class="fill" style="width:${p*100}%;background:${COL[a]}"></span>${n?`<span class="ci" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span>`:''}</span><span class="val">${n?pc(p):'–'} <span style="color:var(--mut)">of ${n}</span>${n&&n<15?' <span class="warn">small n</span>':''}</span></div>`;
+  });
+ });
+ return h;
+}
+function decision(rows){
+ const P=Object.fromEntries(AR.map(a=>[a,st(rows,a,null)])),minN=Math.min(...AR.map(a=>P[a].n));
+ const rate=(s,k)=>s.n?s[k]/s.n:0;
+ const C=P.C,alt=['A','R'].filter(a=>rate(P[a],'book')>=rate(C,'book')+.10&&rate(P[a],'right')>=rate(C,'right'));
+ const dR=st(rows,'R',1),dC=st(rows,'C',1),daisyHit=dR.n&&dC.n&&rate(dR,'book')<=rate(dC,'book')-.10;
+ const ceil=AR.every(a=>P[a].n&&rate(P[a],'book')>.8);
+ const top=g=>AR.map(a=>[a,st(rows,a,g)]).filter(([,s])=>s.n).sort((x,y)=>rate(y[1],'book')-rate(x[1],'book'))[0]?.[0];
+ const t0=top(0),t1=top(1),flip=t0&&t1&&t0!==t1;
+ const mde=minN?Math.round(2.8*Math.sqrt(.5/minN)*100):null;
+ const li=(ok,txt)=>`<li><b>${ok}</b> ${txt}</li>`;
+ return `<section class="panel"><h2>Decision rule</h2><p class="note" style="margin:0 0 10px">Written before any data. Recommend <b>combined</b> unless another wording gets at least 10 points more bookings <b>and</b> no lower comprehension. Relative counts against itself if it lowers bookings for the below-average dog by 10 points or more.</p>
+ ${minN<15?`<p class="warn" style="font-size:15px;margin:0 0 10px">Too few testers to judge yet: the smallest wording group has ${minN}. Aim for at least 15 per wording per dog.</p>`:''}
+ <ul class="cav">${li(alt.length?'Not met.':'Combined stands.',alt.length?`${alt.map(a=>ARMS[a]).join(' and ')} beat combined on bookings without losing comprehension.`:'No other wording beat combined on bookings by 10 points without losing comprehension.')}
+ ${li(daisyHit?'Against relative:':'No sign yet:',daisyHit?`relative lowered bookings for Daisy (${pc(rate(dR,'book'))} vs ${pc(rate(dC,'book'))} for combined).`:'relative did not lower Daisy’s bookings by 10 points or more versus combined.')}
+ ${li(ceil?'Ceiling warning:':'No ceiling:',ceil?'over 80% booked in every wording, so bookings can’t separate the wordings. Rely on comprehension.':'booking rates vary enough to compare.')}
+ ${li(flip?'Ranking flips:':'Same ranking:',flip?`the best wording for bookings is ${ARMS[t0]} for Bella but ${ARMS[t1]} for Daisy.`:(t0&&t1?`${ARMS[t0]} leads for both dogs.`:'not enough data per dog.'))}
+ ${(()=>{const g=drop(rows).gap;return g===null?li('Dropout:','not entered yet. Add the platform’s start counts below.'):li(g>.15?'Dropout warning:':'Dropout OK:',g>.15?`dropout differs by ${pc(g)} between wordings, which could bias the comparison.`:`largest gap between wordings is ${pc(g)}.`)})()}
+ ${mde?li('Sample size:',mde>=60?`with ${minN} per wording, no booking difference can be told apart from chance yet.`:`with ${minN} per wording, only booking differences of about ${mde} points or more are reliable.`):''}</ul></section>`;
+}
+function retell(rows){
+ const k=kept(rows);
+ const sum=`<div class="scroll"><table><thead><tr><th>Wording</th>${CATS.map(c=>`<th>${c}</th>`).join('')}<th>Not sorted</th></tr></thead><tbody>${AR.map(a=>{const rs=k.filter(r=>r.a===a),n=rs.length||1;return `<tr><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td>${CATS.map(c=>{const x=rs.filter(r=>TAGS[r.id]===c).length;return `<td>${x} <span style="color:var(--mut)">(${pc(x/n)})</span></td>`}).join('')}<td>${rs.filter(r=>!TAGS[r.id]).length}</td></tr>`}).join('')}</tbody></table></div>`;
+ const list=[0,1].map(g=>AR.map(a=>{const rs=k.filter(r=>r.a===a&&r.g===g);if(!rs.length)return '';
+  return `<div class="grp">${DOGS[g].n} · ${ARMS[a]}<small>${rs.length} answer${rs.length===1?'':'s'}</small></div><table><tbody>${rs.map(r=>`<tr><td>${esc(r.s||'(empty)')}</td><td style="width:220px"><select data-tag="${esc(r.id)}" aria-label="Category" style="min-height:40px;width:100%;font:inherit;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:4px"><option value="">Choose a category</option>${CATS.map(c=>`<option${TAGS[r.id]===c?' selected':''}>${c}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`}).join('')).join('');
+ return `<section class="panel"><h2>What people understood, in their own words</h2><p class="note" style="margin:0 0 10px">Sort each answer into a category. Your choices are saved in this browser only.</p>${sum}<details><summary>Show and sort the answers</summary>${list}</details></section>`;
+}
+const LIFE=['Book a blood panel','Talk to my vet first','Nothing for now','Not sure'],PAST=['Yes','No','Not sure'],OUT={S:'Booked',M:'Asked vet',N:'Not now'};
+function realLife(rows){
+ const k=kept(rows).filter(r=>r.life!==null);
+ if(!k.length)return '';
+ const body=AR.map(a=>['S','M','N'].map(o=>{const rs=k.filter(r=>r.a===a&&outcome(r.p)===o),n=rs.length;if(!n)return '';
+  return `<tr><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${OUT[o]}</td><td>${n}</td>${LIFE.map((l,i)=>{const x=rs.filter(r=>r.life===i).length;return `<td>${x} <span style="color:var(--mut)">(${pc(x/n)})</span></td>`}).join('')}</tr>`}).join('')).join('');
+ const gap=AR.map(a=>{const b=k.filter(r=>r.a===a&&outcome(r.p)==='S'),y=b.filter(r=>r.life===0).length;return `<li><b>${ARMS[a]}:</b> ${b.length?`${y} of ${b.length} who booked in the prototype say they would book in real life (${pc(y/b.length)}).`:'nobody booked yet.'}</li>`}).join('');
+ return `<section class="panel"><h2>Prototype versus real life</h2><p class="note" style="margin:0 0 10px">What people did in the prototype against what they say they would do in the next month. A low share of real-life bookers among prototype bookers means booking was easy because it was pretend. Compare the gap between wordings, not the absolute numbers.</p><ul class="cav" style="margin-bottom:12px">${gap}</ul><div class="scroll"><table><thead><tr><th>Wording</th><th>Did in prototype</th><th>n</th>${LIFE.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+}
+function past(rows){
+ const k=kept(rows).filter(r=>r.past!==null);
+ if(!k.length)return '';
+ const rate=rs=>rs.length?`${pc(rs.filter(r=>outcome(r.p)==='S').length/rs.length)} <span style="color:var(--mut)">of ${rs.length}</span>`:'–';
+ const body=AR.map(a=>{const rs=k.filter(r=>r.a===a),y=rs.filter(r=>r.past===0),o=rs.filter(r=>r.past!==0);return `<tr><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${rs.length?pc(y.length/rs.length):'–'}</td><td>${rate(y)}</td><td>${rate(o)}</td></tr>`}).join('');
+ const sh=AR.map(a=>{const rs=k.filter(r=>r.a===a);return rs.length?rs.filter(r=>r.past===0).length/rs.length:null}).filter(x=>x!==null),gap=sh.length>1?Math.max(...sh)-Math.min(...sh):0;
+ return `<section class="panel"><h2>Past blood tests</h2><p class="note" style="margin:0 0 10px">Whether the tester’s own dog had a blood test in the last 2 years. Checks that the groups are balanced, and whether wording works differently for people new to blood tests, the people Pointer most needs to reach.</p>${gap>.2?`<p class="warn" style="font-size:15px">The share with a past blood test differs by ${pc(gap)} between wordings. Groups may not be balanced, so compare booking within the “had a test” and “no test” columns rather than across wordings overall.</p>`:''}<div class="scroll"><table><thead><tr><th>Wording</th><th>Dog had a blood test</th><th>Booked: had a test</th><th>Booked: no test or not sure</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+}
+function why(rows){
+ const k=kept(rows).filter(r=>r.why&&r.trust<=2);
+ const low=kept(rows).filter(r=>r.trust<=2).length;
+ if(!low)return '';
+ return `<section class="panel"><h2>Why trust was low</h2><p class="note" style="margin:0 0 10px">Asked only of people who rated trust 1 or 2: ${low} people, ${k.length} of whom answered.</p>${AR.map(a=>{const rs=k.filter(r=>r.a===a);return rs.length?`<div class="grp">${ARMS[a]}<small>${rs.length}</small></div><ul class="cav">${rs.map(r=>`<li>${esc(r.why)} <span style="color:var(--mut)">(${DOGS[r.g].n})</span></li>`).join('')}</ul>`:''}).join('')||'<p class="note">No answers yet.</p>'}</section>`;
+}
+function render(rows,dm){
+ last=rows;const o=$('out');
+ if(!rows.length){o.innerHTML='<section class="panel"><h2>No results yet</h2><p class="note">Paste codes above, or load example data to see how this page works.</p></section>';return}
+ const k=kept(rows),rushed=rows.filter(r=>r.T<RUSH).length,cnt=(a,g)=>k.filter(r=>r.a===a&&(g==null||r.g===g)).length;
+ let h=`<div class="ctl"><label class="cb"><input type="checkbox" id="rush" ${NORUSH?'checked':''}> Leave out rushed testers (under ${RUSH} seconds): ${rushed} of ${rows.length}</label><button class="b o" id="csv">Copy all data as CSV</button><span class="stat" id="csvs" aria-live="polite"></span></div>`;
+ h+=dm?'<div class="banner">Example data: randomly generated to show how this page works. These are not findings.</div>':'';
+ h+=`<div class="kpis"><div class="kpi"><b>${k.length}</b><span>testers counted</span></div>${AR.map(a=>`<div class="kpi"><b>${cnt(a)}</b><span><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]} · Bella ${cnt(a,0)}, Daisy ${cnt(a,1)}</span></div>`).join('')}</div>`;
+ h+=decision(rows);
+ h+=dropPanel(rows);
+ h+=`<section class="panel"><h2>Did people understand the risk?</h2><p class="note" style="margin:0">Main result. Counted as right: Bella 3 to 5 (true 4), Daisy 0 or 1 (true 1). Both ranges leave out 2, the average dog’s number, so someone who thinks the dog is just average is not counted as right.</p>${legend}${bars(rows,'right','got the number right')}
+ <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Dog</th><th>Wording</th><th>n</th><th>Median estimate (true)</th><th>Median error</th></tr></thead><tbody>${[0,1].map(g=>AR.map(a=>{const s=st(rows,a,g);return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.n}</td><td>${f1(s.est,0)} (${DOGS[g].a})</td><td>${f1(s.err,0)}</td></tr>`}).join('')).join('')}</tbody></table></div></section>`;
+ h+=retell(rows);
+ h+=why(rows);
+ h+=`<section class="panel"><h2>Did people book a blood panel?</h2><p class="note" style="margin:0">Secondary result. Share who chose a time and requested an appointment.</p>${legend}${bars(rows,'book','booked')}</section>`;
+ h+=`<div class="cols"><section class="panel"><h2>Asked the vet instead</h2><p class="note" style="margin:0">A proxy for extra work for clinics.</p>${legend}${bars(rows,'ask','asked their vet')}</section><section class="panel"><h2>Started booking, then backed out</h2><p class="note" style="margin:0">Tapped Book but left the time screen at least once.</p>${legend}${bars(rows,'quit','backed out')}</section></div>`;
+ h+=realLife(rows);
+ h+=past(rows);
+ h+=`<section class="panel"><h2>Everything people did</h2><p class="note" style="margin:0 0 10px">Worry is asked on the risk screen before acting; trust after. Both 1 to 5.</p><div class="scroll"><table><thead><tr><th>Dog</th><th>Wording</th><th>n</th><th>Booked</th><th>Asked vet</th><th>Not now</th><th>Opened “how is this worked out”</th><th>Worry</th><th>Trust</th><th>Seconds on risk screen (median)</th></tr></thead><tbody>${[0,1].map(g=>AR.map(a=>{const s=st(rows,a,g);return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.n}</td><td>${s.book}</td><td>${s.ask}</td><td>${s.later}</td><td>${s.how}</td><td>${f1(s.worry)}</td><td>${f1(s.trust)}</td><td>${f1(s.time)}</td></tr>`}).join('')).join('')}</tbody></table></div></section>`;
+ h+=`<section class="panel"><h2>Reading these results</h2><ul class="cav"><li>Each tester sees one dog with one wording. The headline combines both dogs; the per-dog view checks whether the best wording changes between an above-average and a below-average dog.</li><li>Comprehension is the main result: it’s where differences are expected to be large enough for this sample to detect. Bookings are directional.</li><li>Rushed testers finished in under ${RUSH} seconds, too fast to have read the screen.</li><li>This is a prototype with fictional dogs: it shows behaviour in a simulation, not real bookings. The next step is an in-product test measuring completed panels.</li></ul></section>`;
+ o.innerHTML=h;
+}
+function csv(){
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const head=['wording','dog','total_seconds','rushed','tap_path','outcome','opened_explainer','reminder_months','feeling_1to5','estimate','true_number','trust_1to5','seconds_on_risk_screen','estimate_right','retell','retell_category','why_low_trust','real_life_next_month','dog_blood_test_last_2_years'];
+ const oc={S:'booked',M:'asked vet',N:'not now'};
+ return [head.join(',')].concat(last.map(r=>[ARMS[r.a],DOGS[r.g].n,r.T,r.T<RUSH?'yes':'no',r.p,oc[outcome(r.p)]||'',r.x,r.rem<0?'':r.rem,r.feel,r.est,DOGS[r.g].a,r.trust,r.t,(r.est>=DOGS[r.g].ok[0]&&r.est<=DOGS[r.g].ok[1])?'yes':'no',r.s,TAGS[r.id]||'',r.why,r.life===null?'':LIFE[r.life],r.past===null?'':PAST[r.past]].map(q).join(','))).join('\n');
+}
+function demoRows(){
+ let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const pick=w=>{let x=rnd(),i=0;for(;i<w.length-1;i++){if((x-=w[i])<0)break}return i};
+ const T=['Small chance she gets kidney disease, a bit higher than other dogs','She is likely to get kidney disease','Twice as likely, but I am not sure what that means','Lower risk than most dogs so probably fine','She should have a blood test','Not sure'];
+ const out=[];
+ AR.forEach(a=>{for(let i=0;i<30;i++){const g=i%2,o=pick([.35,.2,.45]),d=DOGS[g];
+  out.push({id:'demo'+a+i,a,g,T:rnd()<.08?40+Math.round(rnd()*40):120+Math.round(rnd()*200),p:(rnd()<.12?'BK':'')+['BS','VM','N'][o],t:Math.round((4+rnd()*20)*10)/10,x:rnd()<.2?1:0,rem:o===2?pick([.3,.3,.4]):-1,est:Math.max(0,Math.round(d.a+(rnd()-.5)*d.a*2+(rnd()-.5)*6)),feel:1+pick([.15,.25,.3,.2,.1]),trust:1+pick([.1,.2,.35,.25,.1]),s:T[Math.floor(rnd()*T.length)],why:rnd()<.5?['Not sure where the number comes from','Feels like they want to sell me a test','Too vague'][Math.floor(rnd()*3)]:'',life:pick([.35,.3,.25,.1]),past:pick([.45,.45,.1])})}});
+ return out;
+}
+function run(){const t=$('paste').value,r=parse(t);demo=false;
+ $('stat').textContent=r.all?`${r.rows.length} valid code${r.rows.length===1?'':'s'}${r.bad?`, ${r.bad} could not be read`:''}`:(r.old?'These codes are from an older version of the prototype and can’t be read':'No codes found');
+ try{localStorage.setItem('rf-paste',t)}catch(e){}render(r.rows,false)}
+$('read').onclick=run;
+$('demo').onclick=()=>{demo=true;$('stat').textContent='Showing example data';render(demoRows(),true)};
+$('clear').onclick=()=>{$('paste').value='';try{localStorage.removeItem('rf-paste')}catch(e){}$('stat').textContent='';render([],false)};
+$('out').addEventListener('change',e=>{
+ const sk=e.target.dataset?.start;if(sk){const v=Math.max(0,Math.round(+e.target.value||0));if(v)STARTED[sk]=v;else delete STARTED[sk];try{localStorage.setItem('rf-started',JSON.stringify(STARTED))}catch(x){}render(last,demo);return}
+ if(e.target.id==='rush'){NORUSH=e.target.checked;render(last,demo)}
+ const id=e.target.dataset?.tag;if(id!==undefined){if(e.target.value)TAGS[id]=e.target.value;else delete TAGS[id];saveTags();const op=e.target.closest('details')?.open;render(last,demo);const d=$('out').querySelector('details');if(d&&op)d.open=true}
+});
+$('out').addEventListener('click',e=>{if(e.target.id!=='csv')return;const t=csv(),m=$('csvs');navigator.clipboard?.writeText(t).then(()=>{m.textContent=`Copied ${last.length} rows. Paste into a spreadsheet.`},()=>{m.textContent='Copy was blocked by the browser.'})});
+const tip=$('tip');
+$('out').addEventListener('mousemove',e=>{const b=e.target.closest('[data-tip]');if(!b){tip.style.display='none';return}tip.textContent=b.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tip.style.top=(e.clientY+14)+'px'});
+$('out').addEventListener('mouseleave',()=>tip.style.display='none');
+addEventListener('claude:export',e=>{e.detail.setRows?.('#out',last.map(r=>({Wording:ARMS[r.a],Dog:DOGS[r.g].n,Taps:r.p,Estimate:r.est,Retell:r.s,Category:TAGS[r.id]||''})))});
+
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash.slice(1);
+ if(h==='results'){$('proto').hidden=true;$('dash').hidden=false;document.title='Risk framing test: results';
+  let t='';try{t=localStorage.getItem('rf-paste')||''}catch(e){}$('paste').value=t;if(t)run();else render([],false);return}
+ $('dash').hidden=true;$('proto').hidden=false;document.title='Pet health app prototype';
+ const [w,d]=h.split('-'),gi=DOGS.findIndex(x=>x.id===d);
+ S=fresh(HASH[w],gi>=0?gi:undefined);show();
+}
+addEventListener('hashchange',route);
+const boot=d=>{route();if(d&&d.scr&&d.rec&&!Array.isArray(d.rec)&&location.hash.slice(1)!=='results'){S=d;show()}};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
