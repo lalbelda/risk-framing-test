@@ -174,7 +174,7 @@ function face(k){
 /* ---------- prototype: one dog, one wording per tester ---------- */
 let S;
 function fresh(arm,g){
- return {arm:arm||'ARC'[Math.floor(Math.random()*3)],g:g??(Math.random()<.5?0:1),scr:'intro',rec:{p:'',t:0,x:0,r:-1,q:[null,null,null]},s:'',why:'',life:null,past:null,t0:0,st:Date.now(),slot:null,msg:'',code:'',sv:'',fails:0};
+ return {arm:arm||'ARC'[Math.floor(Math.random()*3)],g:g??(Math.random()<.5?0:1),scr:'intro',rec:{p:'',t:0,x:0,r:-1,q:[null,null,null]},s:'',why:'',life:null,past:null,dir:null,t0:0,st:Date.now(),slot:null,msg:'',code:'',sv:'',fails:0};
 }
 const D=()=>DOGS[S.g],R=()=>S.rec;
 function sentence(d){
@@ -207,18 +207,19 @@ const V={
  sent:()=>`<div class="scr"><div class="done">${big}</div><div class="h">Message sent</div><p class="p">${VET} will reply about ${D().n}.</p><p class="small">Prototype: nothing was really sent.</p><div class="grow"></div><button class="pri" data-act="cont">Continue</button></div>`,
  later:()=>{const o=[[1,'Remind me in 1 month'],[3,'Remind me in 3 months'],[0,'No reminder']];const r=R().r;return `<div class="scr"><div class="top">Health check</div><div class="h">No problem</div><p class="p">Would you like a reminder about ${D().n}’s blood panel?</p><div class="opts" role="group" aria-label="Reminder">${o.map(([v,l])=>`<button class="opt" data-act="rem" data-v="${v}" aria-pressed="${r===v}">${l}<span aria-hidden="true">${r===v?'✓':''}</span></button>`).join('')}</div><div class="grow"></div><button class="pri" data-act="cont" ${r<0?'disabled':''}>Continue</button></div>`},
  check:()=>{const d=D(),q=R().q;
- return `<div class="scr"><div class="step">Questions 1 and 2 of 6</div><div class="h" style="font-size:21px;line-height:27px">About ${d.n}</div>
+ return `<div class="scr"><div class="step">Questions 1 and 2 of 7</div><div class="h" style="font-size:21px;line-height:27px">About ${d.n}</div>
  <div class="qb"><label class="q" for="ret">In one sentence, what did the health check tell you about ${d.n}?</label><textarea id="ret" style="min-height:90px" maxlength="280" placeholder="In your own words">${esc(S.s)}</textarea></div>
  <div class="qb"><label class="q" for="q0">Out of 100 dogs exactly like ${d.n} (same breed, age and health), how many do you think will develop kidney disease in the next three years?</label><input class="num" id="q0" type="number" inputmode="numeric" min="0" max="100" placeholder="0 to 100" value="${q[0]??''}"></div>
  <div class="grow"></div><button class="pri" data-act="next1" id="nextb">Next</button></div>`},
  check2:()=>{const d=D(),q=R().q;
  const opts=(name,list,val)=>`<div class="opts" role="group" aria-label="${name}">${list.map((l,i)=>`<button class="opt" data-act="${name}" data-v="${i}" aria-pressed="${val===i}">${l}<span aria-hidden="true">${val===i?'✓':''}</span></button>`).join('')}</div>`;
- return `<div class="scr"><div class="step">Questions 3 to 6 of 6</div>
+ return `<div class="scr"><div class="step">Questions 3 to 7 of 7</div>
  <div class="qb" style="margin-top:8px"><div class="q">When you read ${d.n}’s result, how worried did you feel?</div><div class="scale" role="group" aria-label="Worry, 1 to 5">${[1,2,3,4,5].map(v=>`<button data-act="worry" data-v="${v}" aria-pressed="${q[1]===v}">${v}</button>`).join('')}</div><div class="ends"><span>Not worried</span><span>Very worried</span></div></div>
  <div class="qb"><div class="q">How much would you trust this information?</div><div class="scale" role="group" aria-label="Trust, 1 to 5">${[1,2,3,4,5].map(v=>`<button data-act="sc" data-v="${v}" aria-pressed="${q[2]===v}">${v}</button>`).join('')}</div><div class="ends"><span>Not at all</span><span>Completely</span></div></div>
  ${q[2]&&q[2]<=2?`<div class="qb"><label class="q" for="why">What made you trust it less? <span style="font-weight:400;color:#555E5A">(optional)</span></label><textarea id="why" style="min-height:70px" maxlength="200" placeholder="In your own words">${esc(S.why)}</textarea></div>`:''}
  <div class="qb"><div class="q">If ${d.n} were your dog and this arrived today, what would you most likely do in the next month?</div>${opts('life',['Book a blood panel','Talk to my vet first','Nothing for now','Not sure'],S.life)}</div>
  <div class="qb"><div class="q">Has your own dog had a blood test in the last 2 years?</div>${opts('past',['Yes','No','Not sure'],S.past)}</div>
+ <div class="qb"><div class="q">Compared with the average dog her age, is ${d.n}’s risk of kidney disease…</div>${opts('dir',['Higher','About the same','Lower','Not sure'],S.dir)}</div>
  <button class="pri" data-act="next" id="nextb2">Finish</button></div>`},
  done:()=>{const rem='<p class="small" style="margin-top:16px">Reminder: the dog and the numbers were made up for this test. If you have concerns about your own dog, talk to your vet.</p>',codeBox=`<div class="code" id="code">${S.code}</div><button class="sec" style="margin-top:10px" data-act="copy" id="copyb">Copy code</button>`;
  if(!PID)return `<div class="scr"><div class="done">${big}</div><div class="h">Thank you</div><p class="p">Copy this code and paste it into the testing platform’s question.</p><div class="code" id="code">${S.code}</div><button class="pri" style="margin-top:12px" data-act="copy" id="copyb">Copy code</button>${rem}</div>`;
@@ -227,7 +228,7 @@ const V={
  return `<div class="scr"><div class="h">Thank you</div><p class="p" id="svst" role="status">Saving your answers…</p></div>`}
 };
 const ok1=()=>{const q=R().q;return S.s.trim().length>=3&&q[0]!==null&&q[0]>=0&&q[0]<=100};
-const ok2=()=>!!R().q[1]&&!!R().q[2]&&S.life!==null&&S.past!==null;
+const ok2=()=>!!R().q[1]&&!!R().q[2]&&S.life!==null&&S.past!==null&&S.dir!==null;
 function show(keep){
  const b0=$('phone').querySelector('.body,.scr'),y=keep&&b0?b0.scrollTop:0;
  $('phone').innerHTML=V[S.scr]();
@@ -248,7 +249,7 @@ function dev(){
   return 'l'}catch(e){return ''}
 }
 function enc(){
- const r=S.rec,o={v:5,d:dev(),u:PID||undefined,a:S.arm,g:S.g,T:Math.round((Date.now()-S.st)/1000),r:[r.p,r.t,r.x,r.r,...r.q],s:S.s.trim().slice(0,280),w:(r.q[2]<=2?S.why.trim():'').slice(0,200),l:S.life,h:S.past};
+ const r=S.rec,o={v:6,d:dev(),u:PID||undefined,a:S.arm,g:S.g,T:Math.round((Date.now()-S.st)/1000),r:[r.p,r.t,r.x,r.r,...r.q],s:S.s.trim().slice(0,280),w:(r.q[2]<=2?S.why.trim():'').slice(0,200),l:S.life,h:S.past,k:S.dir};
  return 'RF3.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 const go=s=>{S.scr=s;show()};
@@ -265,7 +266,7 @@ const ACT={
  next:()=>{if(!ok2())return;S.code=enc();go('done');if(PID)save()},
  save:()=>save(),
  finish:()=>{location.href=RET},
- life:v=>{S.life=+v;show(true)}, worry:v=>{R().q[1]=+v;show(true)}, past:v=>{S.past=+v;show(true)},
+ life:v=>{S.life=+v;show(true)}, worry:v=>{R().q[1]=+v;show(true)}, past:v=>{S.past=+v;show(true)}, dir:v=>{S.dir=+v;show(true)},
  copy:()=>{const b=$('copyb');navigator.clipboard?.writeText(S.code).then(()=>{b.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C or Cmd+C'})}
 };
 $('phone').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act]?.(b.dataset.v)});
@@ -286,9 +287,10 @@ const RUSH=90,DEV={p:'Phone',t:'Tablet',l:'Laptop or desktop','':'Not recorded'}
 function dec(code){
  try{let b=code.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
   const o=JSON.parse(decodeURIComponent(escape(atob(b))));
-  if(![3,4,5].includes(o.v)||!AR.includes(o.a)||![0,1].includes(o.g)||!Array.isArray(o.r))return null;
+  if(![3,4,5,6].includes(o.v)||!AR.includes(o.a)||![0,1].includes(o.g)||!Array.isArray(o.r))return null;
   const r=o.r;
-  return {id:code.slice(-24),a:o.a,g:o.g,T:+o.T||0,p:String(r[0]).replace(/[^BKSVMCN]/g,''),t:+r[1]||0,x:+r[2]?1:0,rem:+r[3],est:+r[4],feel:+r[5],trust:+r[6],s:String(o.s||'').slice(0,280),why:String(o.w||'').slice(0,200),life:[0,1,2,3].includes(o.l)?o.l:null,past:[0,1,2].includes(o.h)?o.h:null,dev:['p','t','l'].includes(o.d)?o.d:'',pid:String(o.u||'').slice(0,40)};
+  let hh=2166136261,h2=5381;for(const ch of code){const c=ch.charCodeAt(0);hh=Math.imul(hh^c,16777619)>>>0;h2=(Math.imul(h2,33)+c)>>>0}
+  return {id:hh.toString(36)+h2.toString(36)+code.length.toString(36),a:o.a,g:o.g,T:+o.T||0,p:String(r[0]).replace(/[^BKSVMCN]/g,''),t:+r[1]||0,x:+r[2]?1:0,rem:+r[3],est:+r[4],feel:+r[5],trust:+r[6],s:String(o.s||'').slice(0,280),why:String(o.w||'').slice(0,200),life:[0,1,2,3].includes(o.l)?o.l:null,past:[0,1,2].includes(o.h)?o.h:null,dev:['p','t','l'].includes(o.d)?o.d:'',dir:[0,1,2,3].includes(o.k)?o.k:null,pid:String(o.u||'').slice(0,40)};
  }catch(e){return null}
 }
 function parse(txt){
@@ -329,8 +331,14 @@ function st(rows,a,g){
   informed:c(r=>outcome(r.p)==='S'&&r.est>=DOGS[r.g].ok[0]&&r.est<=DOGS[r.g].ok[1]),
   care:c(r=>outcome(r.p)==='S'||outcome(r.p)==='M'),tapped:c(r=>r.p.includes('B')),
   open:c(r=>outcome(r.p)==='N'&&r.rem>0),
+  dn:c(r=>r.dir!==null),dirOk:c(r=>r.dir===DIRT[r.g]),dirWrong:c(r=>r.dir===2-DIRT[r.g]),dirSame:c(r=>r.dir===1),dirUnsure:c(r=>r.dir===3),
   over:c(r=>r.est>DOGS[r.g].ok[1]),under:c(r=>r.est<DOGS[r.g].ok[0]),high:c(r=>r.feel>=4),
   wBook:mean(rs.filter(r=>outcome(r.p)==='S').map(r=>r.feel)),wNo:mean(rs.filter(r=>outcome(r.p)!=='S').map(r=>r.feel))};
+}
+function dirPanel(rows){
+ const ks=kept(rows),n=ks.filter(r=>r.dir!==null).length;
+ const tbl=AR.map(a=>[0,1].map(g=>{const s=st(rows,a,g),q=x=>s.dn?`${x} (${pc(x/s.dn)})`:'–';return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.dn}</td><td>${q(s.dirOk)}</td><td>${q(s.dirSame)}</td><td>${q(s.dirWrong)}</td><td>${q(s.dirUnsure)}</td></tr>`}).join('')).join('');
+ return `<section class="panel"><h2>Did people get the direction right?</h2><p class="note" style="margin:0">Asked last: is the dog’s risk higher, about the same or lower than the average dog her age? Right: Bella higher, Daisy lower. This is what relative wording is designed to get across, so it gives relative a fair test next to the number question. Added after the first 14 testers, so it counts only the ${n} who were asked.</p>${legend}${bars(rows,'dirOk','got the direction right','dn')}<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Dog</th><th>Wording</th><th>Asked</th><th>Right way</th><th>About the same</th><th>Wrong way</th><th>Not sure</th></tr></thead><tbody>${tbl}</tbody></table></div></section>`;
 }
 const TARGET=15;
 function progress(rows){
@@ -347,12 +355,13 @@ function doorOpen(rows){
  return `<section class="panel"><h2>“Not now” that kept the door open</h2><p class="note" style="margin:0 0 10px">Among people who chose Not now, the share who asked for a reminder. A softer sign of intent.</p><div class="scroll"><table><thead><tr><th>Wording</th><th>Chose Not now</th><th>Asked for a reminder</th></tr></thead><tbody>${AR.map(a=>{const s=st(rows,a,null);return `<tr><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.later}</td><td>${s.later?`${s.open} (${pc(s.open/s.later)})`:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`;
 }
 const legend=`<div class="legend">${AR.map(a=>`<span><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</span>`).join('')}<span style="color:var(--mut)">Line = 95% range</span></div>`;
-function bars(rows,key,lbl){
+const DIRT=[0,2],DIRL=['Higher','About the same','Lower','Not sure'];
+function bars(rows,key,lbl,nkey){
  let h='';
  [null,0,1].forEach(g=>{
   h+=`<div class="grp">${g===null?'Both dogs':DOGS[g].n}<small>${g===null?'headline':DOGS[g].lvl}</small></div>`;
   AR.forEach(a=>{
-   const s=st(rows,a,g),k=s[key],n=s.n,p=n?k/n:0,[lo,hi]=wilson(k,n);
+   const s=st(rows,a,g),k=s[key],n=nkey?s[nkey]:s.n,p=n?k/n:0,[lo,hi]=wilson(k,n);
    const tip=`${ARMS[a]} · ${g===null?'both dogs':DOGS[g].n}: ${k} of ${n} ${lbl} (${n?pc(p):'–'}). 95% range ${pc(lo)} to ${pc(hi)}.`;
    h+=`<div class="bar" data-tip="${esc(tip)}"><span class="lab"><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</span><span class="track"><span class="fill" style="width:${p*100}%;background:${COL[a]}"></span>${n?`<span class="ci" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span>`:''}</span><span class="val">${n?pc(p):'–'} <span style="color:var(--mut)">of ${n}</span>${n&&n<15?' <span class="warn">small n</span>':''}</span></div>`;
   });
@@ -425,6 +434,7 @@ function render(rows,dm){
  h+=dropPanel(rows);
  h+=`<section class="panel"><h2>Did people understand the risk?</h2><p class="note" style="margin:0">Main result. Counted as right: Bella 3 to 5 (true 4), Daisy 0 or 1 (true 1). Both ranges leave out 2, the average dog’s number, so someone who thinks the dog is just average is not counted as right. The table splits wrong answers into over- and underestimates.</p>${legend}${bars(rows,'right','got the number right')}
  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Dog</th><th>Wording</th><th>n</th><th>Median estimate (true)</th><th>Median error</th><th>Overestimated</th><th>Right</th><th>Underestimated</th></tr></thead><tbody>${[0,1].map(g=>AR.map(a=>{const s=st(rows,a,g),q=x=>s.n?pc(x/s.n):'–';return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.n}</td><td>${f1(s.est,0)} (${DOGS[g].a})</td><td>${f1(s.err,0)}</td><td>${q(s.over)}</td><td>${q(s.right)}</td><td>${q(s.under)}</td></tr>`}).join('')).join('')}</tbody></table></div></section>`;
+ h+=dirPanel(rows);
  h+=retell(rows);
  h+=why(rows);
  h+=`<section class="panel"><h2>Did people book a blood panel?</h2><p class="note" style="margin:0">Secondary result. Share who chose a time and requested an appointment.</p>${legend}${bars(rows,'book','booked')}</section>`;
@@ -442,16 +452,16 @@ function render(rows,dm){
 }
 function csv(){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const head=['wording','dog','total_seconds','rushed','tap_path','outcome','opened_explainer','reminder_months','feeling_1to5','estimate','true_number','trust_1to5','seconds_on_risk_screen','estimate_right','retell','retell_category','why_low_trust','real_life_next_month','dog_blood_test_last_2_years','device'];
+ const head=['wording','dog','total_seconds','rushed','tap_path','outcome','opened_explainer','reminder_months','feeling_1to5','estimate','true_number','trust_1to5','seconds_on_risk_screen','estimate_right','retell','retell_category','why_low_trust','real_life_next_month','dog_blood_test_last_2_years','device','risk_vs_average','risk_vs_average_right'];
  const oc={S:'booked',M:'asked vet',N:'not now'};
- return [head.join(',')].concat(last.map(r=>[ARMS[r.a],DOGS[r.g].n,r.T,r.T<RUSH?'yes':'no',r.p,oc[outcome(r.p)]||'',r.x,r.rem<0?'':r.rem,r.feel,r.est,DOGS[r.g].a,r.trust,r.t,(r.est>=DOGS[r.g].ok[0]&&r.est<=DOGS[r.g].ok[1])?'yes':'no',r.s,TAGS[r.id]||'',r.why,r.life===null?'':LIFE[r.life],r.past===null?'':PAST[r.past],DEV[r.dev||'']].map(q).join(','))).join('\n');
+ return [head.join(',')].concat(last.map(r=>[ARMS[r.a],DOGS[r.g].n,r.T,r.T<RUSH?'yes':'no',r.p,oc[outcome(r.p)]||'',r.x,r.rem<0?'':r.rem,r.feel,r.est,DOGS[r.g].a,r.trust,r.t,(r.est>=DOGS[r.g].ok[0]&&r.est<=DOGS[r.g].ok[1])?'yes':'no',r.s,TAGS[r.id]||'',r.why,r.life===null?'':LIFE[r.life],r.past===null?'':PAST[r.past],DEV[r.dev||''],r.dir===null?'':DIRL[r.dir],r.dir===null?'':(r.dir===DIRT[r.g]?'yes':'no')].map(q).join(','))).join('\n');
 }
 function demoRows(){
  let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const pick=w=>{let x=rnd(),i=0;for(;i<w.length-1;i++){if((x-=w[i])<0)break}return i};
  const T=['Small chance she gets kidney disease, a bit higher than other dogs','She is likely to get kidney disease','Twice as likely, but I am not sure what that means','Lower risk than most dogs so probably fine','She should have a blood test','Not sure'];
  const out=[];
  AR.forEach(a=>{for(let i=0;i<30;i++){const g=i%2,o=pick([.35,.2,.45]),d=DOGS[g];
-  out.push({id:'demo'+a+i,a,g,T:rnd()<.08?40+Math.round(rnd()*40):120+Math.round(rnd()*200),p:(rnd()<.12?'BK':'')+['BS','VM','N'][o],t:Math.round((4+rnd()*20)*10)/10,x:rnd()<.2?1:0,rem:o===2?pick([.3,.3,.4]):-1,est:Math.max(0,Math.round(d.a+(rnd()-.5)*d.a*2+(rnd()-.5)*6)),feel:1+pick([.15,.25,.3,.2,.1]),trust:1+pick([.1,.2,.35,.25,.1]),s:T[Math.floor(rnd()*T.length)],why:rnd()<.5?['Not sure where the number comes from','Feels like they want to sell me a test','Too vague'][Math.floor(rnd()*3)]:'',life:pick([.35,.3,.25,.1]),past:pick([.45,.45,.1]),dev:['p','t','l'][pick([.9,.04,.06])]})}});
+  out.push({id:'demo'+a+i,a,g,T:rnd()<.08?40+Math.round(rnd()*40):120+Math.round(rnd()*200),p:(rnd()<.12?'BK':'')+['BS','VM','N'][o],t:Math.round((4+rnd()*20)*10)/10,x:rnd()<.2?1:0,rem:o===2?pick([.3,.3,.4]):-1,est:Math.max(0,Math.round(d.a+(rnd()-.5)*d.a*2+(rnd()-.5)*6)),feel:1+pick([.15,.25,.3,.2,.1]),trust:1+pick([.1,.2,.35,.25,.1]),s:T[Math.floor(rnd()*T.length)],why:rnd()<.5?['Not sure where the number comes from','Feels like they want to sell me a test','Too vague'][Math.floor(rnd()*3)]:'',life:pick([.35,.3,.25,.1]),past:pick([.45,.45,.1]),dir:pick(g?[.1,.2,.6,.1]:[.6,.2,.1,.1]),dev:['p','t','l'][pick([.9,.04,.06])]})}});
  return out;
 }
 function run(){const t=$('paste').value,r=parse(t);demo=false;
