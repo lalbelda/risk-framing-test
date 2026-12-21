@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece9e4);--mut:light-dark(#55524d,#a8a39b);--pan:light-dark(#ffffff,#211e1b);--line:light-dark(#d4d0c9,#3a3631);--acc:light-dark(#c8371e,#ef6a52);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece9e4);--mut:light-dark(#55524d,#a8a39b);--pan:light-dark(#ffffff,#211e1b);--line:light-dark(#d4d0c9,#3a3631);--acc:light-dark(#c8371e,#ef6a52);--s1:light-dark(#1E9A72,#2AA87C);--s2:light-dark(#DB6A2C,#E8783A);--s3:light-dark(#3D6FD6,#5C86EE)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -98,6 +98,7 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:1.5px solid #C9D3
 .b.o{background:transparent;color:var(--ink)}
 .stat{color:var(--mut);font-size:14px}
 .banner{background:var(--acc);color:#fff;padding:10px 16px;border-radius:4px;font-weight:500;margin-bottom:20px}
+.ans{border:2px solid var(--ink)}.ans h2{font-size:28px;margin:4px 0 6px}.verd{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.ans .says{margin:14px 0 6px;padding-left:20px}.ans .says li{margin:6px 0;font-size:16px;line-height:1.45}.sc{width:100%;border-collapse:collapse;margin-top:6px}.sc th{font-size:13px;font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}.sc th small{display:block;font-weight:400;color:var(--mut)}.sc td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}.sc .pct{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.sc .best .pct::after{content:' ★';font-size:14px}.sc .of{font-size:12px;color:var(--mut)}.sc .mini{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.sc .mini i{display:block;height:100%;border-radius:3px}.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;background:var(--pan);color:var(--ink);border:0;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pan)}details.more>summary{font-weight:600;font-size:17px;margin-bottom:12px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
 .kpi{background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:16px}
 .kpi b{display:block;font-size:40px;line-height:1.1;font-weight:700}
@@ -132,7 +133,7 @@ ul.cav{margin:8px 0 0;padding-left:20px}
 </style>
 <main id="dash" hidden>
 <h1>Risk framing test: results</h1>
-<p class="lede">Each tester sees one dog (Bella, above average, or Daisy, below average) with one wording (absolute, relative or combined), then copies a results code into the testing platform. Paste the platform's export below. The page finds every code in it, whatever the format.</p>
+<p class="lede">Each tester sees one dog (Bella, above average, or Daisy, below average) with one wording (absolute, relative or combined). Their answers are saved to the Google Form as a results code. Paste the codes from the form below; the page finds every code, whatever the format.</p>
 <section class="panel in">
 <label for="paste"><b>Paste results codes or the platform's export</b></label>
 <textarea id="paste" spellcheck="false" placeholder="RF3.eyJ2Ijoz..."></textarea>
@@ -283,7 +284,7 @@ $('phone').addEventListener('input',e=>{
 /* ---------- dashboard ---------- */
 const AR=['A','R','C'],COL={A:'var(--s1)',R:'var(--s2)',C:'var(--s3)'};
 const CATS=['Correct gist','Overstated','Understated','Relative, no sense of size','Unclear or off-topic'];
-const RUSH=90,DEV={p:'Phone',t:'Tablet',l:'Laptop or desktop','':'Not recorded'};let NORUSH=true,NOPC=false,demo=false,last=[];
+const RUSH=90,DEV={p:'Phone',t:'Tablet',l:'Laptop or desktop','':'Not recorded'};let NORUSH=true,NOPC=false,demo=false,last=[],SD=null;
 function dec(code){
  try{let b=code.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
   const o=JSON.parse(decodeURIComponent(escape(atob(b))));
@@ -384,7 +385,6 @@ function decision(rows){
  ${li(daisyHit?'Against relative:':'No sign yet:',daisyHit?`relative lowered bookings for Daisy (${pc(rate(dR,'book'))} vs ${pc(rate(dC,'book'))} for combined).`:'relative did not lower Daisy’s bookings by 10 points or more versus combined.')}
  ${li(ceil?'Ceiling warning:':'No ceiling:',ceil?'over 80% booked in every wording, so bookings can’t separate the wordings. Rely on comprehension.':'booking rates vary enough to compare.')}
  ${li(flip?'Ranking flips:':'Same ranking:',flip?`the best wording for bookings is ${ARMS[t0]} for Bella but ${ARMS[t1]} for Daisy.`:(t0&&t1?`${ARMS[t0]} leads for both dogs.`:'not enough data per dog.'))}
- ${(()=>{const g=drop(rows).gap;return g===null?li('Dropout:','not entered yet. Add the platform’s start counts below.'):li(g>.15?'Dropout warning:':'Dropout OK:',g>.15?`dropout differs by ${pc(g)} between wordings, which could bias the comparison.`:`largest gap between wordings is ${pc(g)}.`)})()}
  ${mde?li('Sample size:',mde>=60?`with ${minN} per wording, no booking difference can be told apart from chance yet.`:`with ${minN} per wording, only booking differences of about ${mde} points or more are reliable.`):''}</ul></section>`;
 }
 function retell(rows){
@@ -422,22 +422,50 @@ function devices(rows){
  const body=AR.map(a=>`<tr><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td>${ks.map(d=>`<td>${c(a,d)}</td>`).join('')}</tr>`).join('');
  return `<section class="panel"><h2>Devices used</h2><p class="note" style="margin:0 0 10px">The study is open to phones, tablets and laptops. Device is worked out from the browser and screen when the tester finishes. All codes received, before any filter. Tick the box at the top to see phone users only.</p>${sh>.1?`<p class="warn" style="font-size:15px">${pc(sh)} of testers used a tablet or laptop. Leaving them out shrinks the sample: consider asking the platform to screen for phones more clearly.</p>`:''}<div class="scroll"><table><thead><tr><th>Wording</th>${ks.map(d=>`<th>${DEV[d]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
+function answer(rows){
+ const rate=(s,k,n)=>{const d=n?s[n]:s.n;return d?s[k]/d:null};
+ const P=Object.fromEntries(AR.map(a=>[a,st(rows,a,null)])),minN=Math.min(...AR.map(a=>P[a].n));
+ const C=P.C,alt=['A','R'].filter(a=>rate(P[a],'book')>=rate(C,'book')+.10&&rate(P[a],'right')>=rate(C,'right'));
+ const dR=st(rows,'R',1),dC=st(rows,'C',1),daisyHit=dR.n&&dC.n&&rate(dR,'book')<=rate(dC,'book')-.10;
+ const best=(k,n,low)=>{const v=AR.map(a=>[a,rate(P[a],k,n)]).filter(x=>x[1]!==null);if(!v.length)return null;v.sort((x,y)=>low?x[1]-y[1]:y[1]-x[1]);return v[0]};
+ const mde=minN?Math.round(2.8*Math.sqrt(.5/minN)*100):null;
+ const others=(w,k,n)=>AR.filter(a=>a!==w).map(a=>{const r=rate(P[a],k,n);return `${ARMS[a].toLowerCase()} ${r===null?'–':pc(r)}`}).join(', ');
+ const tb=best('book'),tr=best('right'),td=best('dirOk','dn'),ti=best('informed');
+ const names=alt.map(a=>ARMS[a]).join(' and ');
+ const head=alt.length?`${names} beats combined`:'Combined wording stands';
+ const sub=alt.length?`${names} got at least 10 points more bookings than combined without losing understanding, which the rule set in advance says is enough to switch.`:'No wording beat combined on bookings by 10 points or more without losing understanding, so the rule set in advance keeps combined: show the dog’s number and the average together.';
+ const says=[];
+ if(tb&&ti&&tb[0]!==ti[0]) says.push(`<b>${ARMS[tb[0]]}</b> gets the most bookings (${pc(tb[1])}), but <b>${ARMS[ti[0]]}</b> gets the most bookings from people who understood the risk (${pc(ti[1])}; ${others(ti[0],'informed')}).`);
+ else if(tb) says.push(`<b>${ARMS[tb[0]]}</b> gets the most bookings (${pc(tb[1])}), and the most from people who understood the risk.`);
+ if(tr) says.push(`The size of the risk got across best with <b>${ARMS[tr[0]]}</b>: ${pc(tr[1])} gave the right number (${others(tr[0],'right')}).`);
+ if(td) says.push(`Whether the dog is above or below average got across best with <b>${ARMS[td[0]]}</b>: ${pc(td[1])} (${others(td[0],'dirOk','dn')}).`);
+ says.push(daisyHit?`For Daisy, the below-average dog, “half as likely” cut bookings by 10 points or more against combined (${pc(rate(dR,'book'))} vs ${pc(rate(dC,'book'))}).`:'For Daisy, the below-average dog, relative wording did not cut bookings by 10 points or more against combined.');
+ if(mde) says.push(`<span style="color:var(--mut)">With ${minN} testers per wording, differences smaller than about ${mde} points could be chance, so treat close numbers as a tie.</span>`);
+ const cols=[['book','Booked','the goal'],['right','Got the number right','how big the risk is'],['dirOk','Knew it was above or below average','the comparison','dn'],['informed','Booked and understood','informed bookings'],['high','Felt very worried','guardrail: lower is better',null,true]];
+ const S=Object.fromEntries(AR.map(a=>[a,st(rows,a,SD)]));
+ const bestCol=cols.map(([k,,,n,low])=>{const v=AR.map(a=>rate(S[a],k,n)).filter(x=>x!==null);return v.length>1?(low?Math.min(...v):Math.max(...v)):null});
+ const cell=(a,[k,,,n],i)=>{const s=S[a],d=n?s[n]:s.n,p=rate(s,k,n);if(p===null)return '<td><span class="pct">–</span></td>';return `<td class="${p===bestCol[i]?'best':''}"><span class="pct">${pc(p)}</span><div class="of">${s[k]} of ${d}</div><div class="mini"><i style="width:${p*100}%;background:${COL[a]}"></i></div></td>`};
+ const seg=`<div class="seg" role="group" aria-label="Which dog">${[[null,'Both dogs'],[0,'Bella (above average)'],[1,'Daisy (below average)']].map(([g,l])=>`<button data-sd="${g===null?'':g}" aria-pressed="${SD===g}">${l}</button>`).join('')}</div>`;
+ const tbl=`<div class="scroll"><table class="sc"><thead><tr><th>Wording</th>${cols.map(([,l,x])=>`<th>${l}<small>${x}</small></th>`).join('')}</tr></thead><tbody>${AR.map(a=>`<tr><td><span class="sw" style="background:${COL[a]}"></span><b>${ARMS[a]}</b><div class="of">${S[a].n} testers</div></td>${cols.map((c,i)=>cell(a,c,i)).join('')}</tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">★ best in each column. Right number: Bella 3 to 5 in 100 (true 4), Daisy 0 or 1 (true 1). The above-or-below question was added after the first batch, so it counts fewer testers.</p>`;
+ return `<section class="panel ans"><div class="verd">The answer so far</div><h2>${head}</h2><p style="margin:0;font-size:17px">${sub}</p><ul class="says">${says.map(x=>`<li>${x}</li>`).join('')}</ul>${minN<15?`<p class="warn" style="font-size:15px">Too few testers to judge yet: the smallest wording group has ${minN}.</p>`:''}</section><section class="panel"><h2>Scorecard</h2><p class="note" style="margin:0">Each wording side by side. Bookings are the goal; understanding and worry check that the bookings are informed, not scared.</p>${seg}${tbl}</section>`;
+}
 function render(rows,dm){
- last=rows;const o=$('out');
+ last=rows;const o=$('out'),wasOpen=[...o.querySelectorAll('details')].map(d=>d.open);
  if(!rows.length){o.innerHTML='<section class="panel"><h2>No results yet</h2><p class="note">Paste codes above, or load example data to see how this page works.</p></section>';return}
  const k=kept(rows),rushed=rows.filter(r=>r.T<RUSH).length,cnt=(a,g)=>k.filter(r=>r.a===a&&(g==null||r.g===g)).length;
  let h=`<div class="ctl"><label class="cb"><input type="checkbox" id="rush" ${NORUSH?'checked':''}> Leave out rushed testers (under ${RUSH} seconds): ${rushed} of ${rows.length}</label><label class="cb"><input type="checkbox" id="nopc" ${NOPC?'checked':''}> Leave out tablets and laptops: ${rows.filter(notPhone).length} of ${rows.length}</label><button class="b o" id="csv">Copy all data as CSV</button><span class="stat" id="csvs" aria-live="polite"></span></div>`;
  h+=dm?'<div class="banner">Example data: randomly generated to show how this page works. These are not findings.</div>':'';
  h+=`<div class="kpis"><div class="kpi"><b>${k.length}</b><span>testers counted</span></div>${AR.map(a=>`<div class="kpi"><b>${cnt(a)}</b><span><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]} · Bella ${cnt(a,0)}, Daisy ${cnt(a,1)}</span></div>`).join('')}</div>`;
- h+=progress(rows);
+ h+=answer(rows);
  h+=decision(rows);
- h+=dropPanel(rows);
- h+=`<section class="panel"><h2>Did people understand the risk?</h2><p class="note" style="margin:0">Main result. Counted as right: Bella 3 to 5 (true 4), Daisy 0 or 1 (true 1). Both ranges leave out 2, the average dog’s number, so someone who thinks the dog is just average is not counted as right. The table splits wrong answers into over- and underestimates.</p>${legend}${bars(rows,'right','got the number right')}
+ h+=`<details class="more"><summary>All the detail: understanding, bookings, worry, real life, devices and every answer</summary>`;
+ h+=progress(rows);
+ h+=`<section class="panel"><h2>Did people understand the risk?</h2><p class="note" style="margin:0">Counted as right: Bella 3 to 5 (true 4), Daisy 0 or 1 (true 1). Both ranges leave out 2, the average dog’s number, so someone who thinks the dog is just average is not counted as right. The table splits wrong answers into over- and underestimates.</p>${legend}${bars(rows,'right','got the number right')}
  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Dog</th><th>Wording</th><th>n</th><th>Median estimate (true)</th><th>Median error</th><th>Overestimated</th><th>Right</th><th>Underestimated</th></tr></thead><tbody>${[0,1].map(g=>AR.map(a=>{const s=st(rows,a,g),q=x=>s.n?pc(x/s.n):'–';return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.n}</td><td>${f1(s.est,0)} (${DOGS[g].a})</td><td>${f1(s.err,0)}</td><td>${q(s.over)}</td><td>${q(s.right)}</td><td>${q(s.under)}</td></tr>`}).join('')).join('')}</tbody></table></div></section>`;
  h+=dirPanel(rows);
  h+=retell(rows);
  h+=why(rows);
- h+=`<section class="panel"><h2>Did people book a blood panel?</h2><p class="note" style="margin:0">Secondary result. Share who chose a time and requested an appointment.</p>${legend}${bars(rows,'book','booked')}</section>`;
+ h+=`<section class="panel"><h2>Did people book a blood panel?</h2><p class="note" style="margin:0">Share who chose a time and requested an appointment.</p>${legend}${bars(rows,'book','booked')}</section>`;
  h+=`<section class="panel"><h2>Informed bookings</h2><p class="note" style="margin:0">Share who booked <b>and</b> got the number right. A wording that gets more bookings only from people who misread the risk is persuading, not informing.</p>${legend}${bars(rows,'informed','booked and understood the risk')}</section>`;
  h+=funnel(rows);
  h+=`<div class="cols"><section class="panel"><h2>Took a step towards care</h2><p class="note" style="margin:0">Booked or asked the vet. Asking the vet is often the route to a panel through the clinic.</p>${legend}${bars(rows,'care','booked or asked their vet')}</section>${doorOpen(rows)}</div>`;
@@ -447,8 +475,10 @@ function render(rows,dm){
  h+=past(rows);
  h+=devices(rows);
  h+=`<section class="panel"><h2>Everything people did</h2><p class="note" style="margin:0 0 10px">Worry and trust are asked after the action, both 1 to 5.</p><div class="scroll"><table><thead><tr><th>Dog</th><th>Wording</th><th>n</th><th>Booked</th><th>Asked vet</th><th>Not now</th><th>Opened “how is this worked out”</th><th>Worry</th><th>Trust</th><th>Seconds on risk screen (median)</th></tr></thead><tbody>${[0,1].map(g=>AR.map(a=>{const s=st(rows,a,g);return `<tr><td>${DOGS[g].n}</td><td><span class="sw" style="background:${COL[a]}"></span>${ARMS[a]}</td><td>${s.n}</td><td>${s.book}</td><td>${s.ask}</td><td>${s.later}</td><td>${s.how}</td><td>${f1(s.worry)}</td><td>${f1(s.trust)}</td><td>${f1(s.time)}</td></tr>`}).join('')).join('')}</tbody></table></div></section>`;
- h+=`<section class="panel"><h2>Reading these results</h2><ul class="cav"><li>Each tester sees one dog with one wording. The headline combines both dogs; the per-dog view checks whether the best wording changes between an above-average and a below-average dog.</li><li>Comprehension is the main result: it’s where differences are expected to be large enough for this sample to detect. Bookings are directional.</li><li>Rushed testers finished in under ${RUSH} seconds, too fast to have read the screen.</li><li>The study is open to all devices, and most testers use a laptop. Reading at a desk is a different situation from getting a notification on your phone, so tick “Leave out tablets and laptops” to check whether phone users answer differently.</li><li>This is a prototype with fictional dogs: it shows behaviour in a simulation, not real bookings. The next step is an in-product test measuring completed panels.</li></ul></section>`;
+ h+=`</details>`;
+ h+=`<section class="panel"><h2>Reading these results</h2><ul class="cav"><li>Each tester sees one dog with one wording. The headline combines both dogs; the per-dog view checks whether the best wording changes between an above-average and a below-average dog.</li><li>Bookings are what Pointer wants, but a booking only counts as a win if people understood the risk. The decision rule weighs both. Differences in understanding are larger and easier to detect with this sample than differences in bookings.</li><li>Rushed testers finished in under ${RUSH} seconds, too fast to have read the screen.</li><li>The study is open to all devices, and most testers use a laptop. Reading at a desk is a different situation from getting a notification on your phone, so tick “Leave out tablets and laptops” to check whether phone users answer differently.</li><li>This is a prototype with fictional dogs: it shows behaviour in a simulation, not real bookings. The next step is an in-product test measuring completed panels.</li></ul></section>`;
  o.innerHTML=h;
+ o.querySelectorAll('details').forEach((d,i)=>{if(wasOpen[i])d.open=true});
 }
 function csv(){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -474,9 +504,9 @@ $('out').addEventListener('change',e=>{
  const sk=e.target.dataset?.start;if(sk){const v=Math.max(0,Math.round(+e.target.value||0));if(v)STARTED[sk]=v;else delete STARTED[sk];try{localStorage.setItem('rf-started',JSON.stringify(STARTED))}catch(x){}render(last,demo);return}
  if(e.target.id==='rush'){NORUSH=e.target.checked;render(last,demo)}
  if(e.target.id==='nopc'){NOPC=e.target.checked;render(last,demo)}
- const id=e.target.dataset?.tag;if(id!==undefined){if(e.target.value)TAGS[id]=e.target.value;else delete TAGS[id];saveTags();const op=e.target.closest('details')?.open;render(last,demo);const d=$('out').querySelector('details');if(d&&op)d.open=true}
+ const id=e.target.dataset?.tag;if(id!==undefined){if(e.target.value)TAGS[id]=e.target.value;else delete TAGS[id];saveTags();render(last,demo)}
 });
-$('out').addEventListener('click',e=>{if(e.target.id!=='csv')return;const t=csv(),m=$('csvs');navigator.clipboard?.writeText(t).then(()=>{m.textContent=`Copied ${last.length} rows. Paste into a spreadsheet.`},()=>{m.textContent='Copy was blocked by the browser.'})});
+$('out').addEventListener('click',e=>{const sb=e.target.closest('[data-sd]');if(sb){SD=sb.dataset.sd===''?null:+sb.dataset.sd;render(last,demo);return}if(e.target.id!=='csv')return;const t=csv(),m=$('csvs');navigator.clipboard?.writeText(t).then(()=>{m.textContent=`Copied ${last.length} rows. Paste into a spreadsheet.`},()=>{m.textContent='Copy was blocked by the browser.'})});
 const tip=$('tip');
 $('out').addEventListener('mousemove',e=>{const b=e.target.closest('[data-tip]');if(!b){tip.style.display='none';return}tip.textContent=b.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-280)+'px';tip.style.top=(e.clientY+14)+'px'});
 $('out').addEventListener('mouseleave',()=>tip.style.display='none');
