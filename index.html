@@ -433,8 +433,8 @@ function answer(rows){
  const others=(w,k,n)=>AR.filter(a=>!w.includes(a)).map(a=>{const r=rate(P[a],k,n);return `${ARMS[a].toLowerCase()} ${r===null?'–':pc(r)}`}).join(', ');
  const tb=best('book'),tr=best('right'),td=best('dirOk','dn'),ti=best('informed');
  const names=alt.map(a=>ARMS[a]).join(' and ');
- const head=alt.length?`${names} beats combined`:'Combined wording stands';
- const sub=alt.length?`${names} got at least 10 points more bookings than combined without losing understanding, which the rule set in advance says is enough to switch.`:'No wording beat combined on bookings by 10 points or more without losing understanding, so the rule set in advance keeps combined: show the dog’s number and the average together.';
+ const head=ti?`${ti[0].map(a=>ARMS[a]).join(' and ')} ${ti[0].length>1?'tie':'leads'} on bookings from people who understood`:'Not enough data yet';
+ const sub=alt.length?`${names} got at least 10 points more bookings than combined without losing understanding, which the rule set in advance says is enough to switch from combined.`:'The rule set in advance keeps combined as the default: no wording beat it on bookings by 10 points or more without losing understanding. Read that alongside the points below.';
  const says=[];
  if(tb&&ti&&tb[0].join()!==ti[0].join()) says.push(`${nm(tb[0])} ${vb(tb[0],'gets','tie for')} the most bookings (${pc(tb[1])}), but ${nm(ti[0])} ${vb(ti[0],'gets','tie for')} the most bookings from people who understood the risk (${pc(ti[1])}${others(ti[0],'informed')?'; '+others(ti[0],'informed'):''}).`);
  else if(tb) says.push(`${nm(tb[0])} ${vb(tb[0],'gets','tie for')} the most bookings (${pc(tb[1])}), and the most from people who understood the risk.`);
